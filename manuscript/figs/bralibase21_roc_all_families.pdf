@@ -1,0 +1,224 @@
+%PDF-1.1
+%Å‚Å„ÅœÅ”\r
+1 0 obj
+<<
+/CreationDate (D:20080910214746)
+/ModDate (D:20080910214746)
+/Title (R Graphics Output)
+/Producer (R 2.7.2)
+/Creator (R)
+>>
+endobj
+2 0 obj
+<<
+/Type /Catalog
+/Pages 3 0 R
+>>
+endobj
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/Name /F1
+/BaseFont /ZapfDingbats
+>>
+endobj
+6 0 obj
+<<
+/Type /Page
+/Parent 3 0 R
+/Contents 7 0 R
+/Resources 4 0 R
+>>
+endobj
+7 0 obj
+<<
+/Length 8 0 R
+>>
+stream
+q
+Q q
+0.000 0.000 0.000 RG
+0.75 w
+[] 0 d
+1 J
+1 j
+10.00 M
+71.73 73.44 m 389.07 73.44 l S
+71.73 73.44 m 71.73 66.24 l S
+177.51 73.44 m 177.51 66.24 l S
+283.29 73.44 m 283.29 66.24 l S
+389.07 73.44 m 389.07 66.24 l S
+BT
+0.000 0.000 0.000 rg
+/F7 1 Tf 12.00 0.00 -0.00 12.00 61.23 47.52 Tm (0.05) Tj
+/F7 1 Tf 12.00 0.00 -0.00 12.00 167.01 47.52 Tm (0.10) Tj
+/F7 1 Tf 12.00 0.00 -0.00 12.00 272.79 47.52 Tm (0.15) Tj
+/F7 1 Tf 12.00 0.00 -0.00 12.00 378.57 47.52 Tm (0.20) Tj
+ET
+59.04 84.53 m 59.04 361.87 l S
+59.04 84.53 m 51.84 84.53 l S
+59.04 176.98 m 51.84 176.98 l S
+59.04 269.42 m 51.84 269.42 l S
+59.04 361.87 m 51.84 361.87 l S
+BT
+/F7 1 Tf 0.00 12.00 -12.00 0.00 41.76 74.03 Tm (0.80) Tj
+/F7 1 Tf 0.00 12.00 -12.00 0.00 41.76 166.48 Tm (0.85) Tj
+/F7 1 Tf 0.00 12.00 -12.00 0.00 41.76 258.92 Tm (0.90) Tj
+/F7 1 Tf 0.00 12.00 -12.00 0.00 41.76 351.37 Tm (0.95) Tj
+ET
+Q q
+BT
+0.000 0.000 0.000 rg
+/F8 1 Tf 18.00 0.00 -0.00 18.00 114.61 396.40 Tm (BRAliBase 2.1 -- All Families) Tj
+/F7 1 Tf 18.00 0.00 -0.00 18.00 31.54 18.72 Tm (Mis-alignment rate \(fraction of incorrectly-aligned nt\)) Tj
+/F7 1 Tf 0.00 18.00 -18.00 0.00 12.96 184.69 Tm (Sensitivity) Tj
+ET
+Q q 59.04 73.44 342.72 299.52 re W n
+1.000 0.000 0.000 rg
+1.000 0.000 0.000 RG
+0.75 w
+[] 0 d
+1 J
+1 j
+10.00 M
+BT
+/F1 1 Tf 2 Tr 12.71 0 0 12.71 253.62 197.02 Tm (l) Tj 0 Tr
+/F7 1 Tf 18.00 0.00 -0.00 18.00 265.86 197.46 Tm (ClustalW) Tj
+ET
+0.745 0.745 0.745 RG
+271.37 130.54 9.18 9.18 re S
+BT
+0.745 0.745 0.745 rg
+/F7 1 Tf 18.00 0.00 -0.00 18.00 283.16 131.16 Tm (DIALIGN) Tj
+ET
+0.000 0.000 0.000 rg
+  129.02 319.65 m
+  135.20 308.95 l
+  122.84 308.95 l
+h f
+BT
+/F7 1 Tf 18.00 0.00 -0.00 18.00 136.22 308.54 Tm (FSA \(-gf 0\)) Tj
+ET
+  113.69 314.39 m
+  119.87 303.69 l
+  107.51 303.69 l
+h f
+BT
+/F7 1 Tf 18.00 0.00 -0.00 18.00 120.89 303.28 Tm (FSA \(-gf 1\)) Tj
+ET
+  95.70 298.20 m
+  101.88 287.49 l
+  89.52 287.49 l
+h f
+BT
+/F7 1 Tf 18.00 0.00 -0.00 18.00 102.90 287.09 Tm (FSA \(-gf 2\)) Tj
+1.000 1.000 0.000 RG
+/F1 1 Tf 1 Tr 12.71 0 0 12.71 156.34 288.40 Tm (l) Tj 0 Tr
+1.000 1.000 0.000 rg
+/F7 1 Tf 18.00 0.00 -0.00 18.00 168.58 288.84 Tm (MAFFT) Tj
+ET
+0.000 1.000 0.000 RG
+170.79 289.46 m
+176.98 278.76 l
+164.61 278.76 l
+170.79 289.46 l
+S
+BT
+0.000 1.000 0.000 rg
+/F7 1 Tf 18.00 0.00 -0.00 18.00 177.99 278.35 Tm (MUSCLE) Tj
+0.000 0.000 1.000 RG
+ET
+133.71 305.65 m 146.70 305.65 l S
+140.20 299.16 m 140.20 312.15 l S
+BT
+0.000 0.000 1.000 rg
+/F7 1 Tf 18.00 0.00 -0.00 18.00 147.40 301.68 Tm (ProbCons) Tj
+0.647 0.165 0.165 RG
+ET
+304.86 115.70 m 314.04 124.88 l S
+304.86 124.88 m 314.04 115.70 l S
+BT
+0.647 0.165 0.165 rg
+/F7 1 Tf 18.00 0.00 -0.00 18.00 316.65 116.32 Tm (T-Coffee) Tj
+ET
+0.690 0.188 0.376 RG
+171.76 265.83 m
+178.25 272.32 l
+184.74 265.83 l
+178.25 259.34 l
+171.76 265.83 l
+S
+BT
+0.690 0.188 0.376 rg
+/F7 1 Tf 18.00 0.00 -0.00 18.00 185.45 261.86 Tm (SeqAn::T-Coffee) Tj
+ET
+Q
+endstream
+endobj
+8 0 obj
+2843
+endobj
+3 0 obj
+<<
+/Type /Pages
+/Kids [
+6 0 R
+]
+/Count 1
+/MediaBox [0 0 432 432]
+>>
+endobj
+4 0 obj
+<<
+/ProcSet [/PDF /Text]
+/Font << /F1 5 0 R /F7 10 0 R /F8 11 0 R >>
+/ExtGState << >>
+>>
+endobj
+9 0 obj
+<<
+/Type /Encoding
+/BaseEncoding /WinAnsiEncoding
+/Differences [ 45/minus 96/quoteleft
+144/dotlessi /grave /acute /circumflex /tilde /macron /breve /dotaccent
+/dieresis /.notdef /ring /cedilla /.notdef /hungarumlaut /ogonek /caron /space]
+>>
+endobj
+10 0 obj <<
+/Type /Font
+/Subtype /Type1
+/Name /F7
+/BaseFont /Times-Roman
+/Encoding 9 0 R
+>> endobj
+11 0 obj <<
+/Type /Font
+/Subtype /Type1
+/Name /F8
+/BaseFont /Times-Bold
+/Encoding 9 0 R
+>> endobj
+xref
+0 12
+0000000000 65535 f 
+0000000021 00000 n 
+0000000163 00000 n 
+0000003291 00000 n 
+0000003374 00000 n 
+0000000212 00000 n 
+0000000295 00000 n 
+0000000375 00000 n 
+0000003271 00000 n 
+0000003478 00000 n 
+0000003735 00000 n 
+0000003834 00000 n 
+trailer
+<<
+/Size 12
+/Info 1 0 R
+/Root 2 0 R
+>>
+startxref
+3932
+%%EOF

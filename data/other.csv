@@ -1,0 +1,41 @@
+table,program,protein_pct,DNA_pct,concordance
+4,AMAP,14,,
+4,ClustalW,97,95,
+4,DIALIGN,24,17,
+4,FSA,4,5,
+4,FSA (--maxsn),21,17,
+4,MAFFT,83,93,
+4,MUMMALS,63,,
+4,MUSCLE,89,80,
+4,Probalign,44,,
+4,ProbCons,51,77,
+4,T-Coffee,63,75,
+4,SeqAn::T-Coffee,74,78,
+5,CHAOS/DIALIGN,,10,
+5,ClustalW,,96,
+5,DIALIGN-TX,,20,
+5,FSA (--exonerate),,1,
+5,FSA (--exonerate --maxsn),,4,
+5,MAVID,,17,
+5,MLAGAN,,30,
+5,Pecan,,1,
+5,TBA,,0,
+6,ClustalW,,,0.914
+6,DIALIGN,,,0.912
+6,FSA,,,0.943
+6,FSA (--noanchored),,,0.952
+6,MAFFT,,,0.932
+6,MUSCLE,,,0.915
+6,ProbCons,,,0.902
+6,T-Coffee,,,0.897
+6,SeqAn::T-Coffee,,,0.905
+10,(default),4,5,
+10,--fast,4,5,
+10,--nolearn,13,8,
+10,--refinement 0,3,5,
+10,--noindel2,5,10,
+10,--maxsn,21,17,
+10,--fast --maxsn,22,17,
+10,--nolearn --maxsn,30,16,
+10,--refinement 0 --maxsn,19,15,
+10,--noindel2 --maxsn,27,21,

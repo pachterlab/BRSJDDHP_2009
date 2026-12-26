@@ -1,0 +1,16 @@
+table,configuration,c1,c2,c3,c4,c5
+11,ClustalW,1194,4147,9110,16187,27755
+11,DIALIGN,4346,19449,49388,(fail),(fail)
+11,FSA --fast,1513,3754,5641,9767,15683
+11,FSA --fast --noindel2 --refinement 0,638,1495,2467,3604,5154
+11,MAFFT,31,105,243,442,54
+11,MUSCLE,351,1235,1516,4384,7552
+11,ProbConsRNA,16319,(fail),(fail),(fail),(fail)
+11,T-Coffee,1362,3666,7880,15254,22085
+11,SeqAn::T-Coffee,3024,(fail),(fail),(fail),(fail)
+12,FSA,6407,27534,—,—,—
+12,FSA --parallelize 10,819,5713,22113,—,—
+12,FSA --fast,1650,3781,6207,12249,—
+12,FSA --fast --parallelize 10,201,513,924,2511,15179
+13,100,1650,365,214,135,105
+13,200,3781,889,506,385,355

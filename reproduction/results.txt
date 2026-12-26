@@ -1,0 +1,12 @@
+Draft scores in agreement 110 of 117
+1 1 leaders [['Probalign'], ['Probalign'], ['FSA']]
+1 2 leaders [['FSA'], ['MAFFT', 'Probalign'], ['FSA']]
+1 3 leaders [['FSA'], ['MUMMALS'], ['FSA']]
+2 1 leaders [['FSA (--maxsn)', 'ProbConsRNA'], ['FSA (--maxsn)', 'ProbConsRNA'], ['FSA']]
+2 2 leaders [['FSA (--maxsn)'], ['FSA (--maxsn)', 'MAFFT'], ['FSA']]
+3 1 leaders [['Pecan'], ['Pecan'], ['FSA (--exonerate)']]
+3 2 leaders [['FSA (--exonerate)'], ['DIALIGN-TX'], ['TBA']]
+3 3 leaders [['FSA (--exonerate)'], ['Pecan'], ['FSA (--exonerate)']]
+Yeast concordance [('0.932', 'MAFFT'), ('0.943', 'FSA'), ('0.952', 'FSA (--noanchored)')]
+Timings [[100, 1650, 201, 12.182, 8.209, '214'], [200, 3781, 513, 13.568, 7.37, '506'], [300, 6207, 924, 14.886, 6.718, ''], [500, 12249, 2511, 20.5, 4.878, '']]
+Metrics in original TeX comments 68

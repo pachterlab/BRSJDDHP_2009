@@ -1,0 +1,1670 @@
+\documentclass[10pt,letterpaper,english]{article}
+
+\addtolength{\oddsidemargin}{-.5in}
+\addtolength{\evensidemargin}{-.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.25in}
+\addtolength{\textheight}{.5in}
+
+\usepackage{times}
+\usepackage[latin1]{inputenc}
+
+% who knows why, but the packages must be loaded in this order
+% to prevent clashes...
+\usepackage[pdftex]{graphicx}
+
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{mathrsfs}
+\usepackage{array}
+
+\usepackage{babel}
+
+\usepackage{color}
+%\usepackage{texshade}
+%\usepackage{soul}
+
+\newcommand{\opt}[1]{\mbox{{-}{-}#1}}
+
+% Labels & references for sections, figures and tables
+\newcommand{\secref}[1]{Section~\ref{sec:#1}}
+\newcommand{\seclabel}[1]{\label{sec:#1}}
+
+\newcommand{\appref}[1]{Appendix~\ref{app:#1}}
+\newcommand{\applabel}[1]{\label{app:#1}}
+
+\newcommand{\figref}[1]{Figure~\ref{fig:#1}}
+\newcommand{\figlabel}[1]{\label{fig:#1}}
+
+\newcommand{\tabref}[1]{Table~\ref{tab:#1}}
+\newcommand{\tablabel}[1]{\label{tab:#1}}
+
+\newcommand{\fsa}{{\tt FSA}}
+\newcommand{\hmmoc}{{\tt HMMoC}}
+\newcommand{\mummer}{{\tt MUMmer}}
+
+\newcommand{\amap}{{\tt AMAP}}
+\newcommand{\baliphy}{{\tt BAli-Phy}}
+\newcommand{\consan}{{\tt Consan}}
+\newcommand{\chaosdialign}{{\tt CHAOS/DIALIGN}}
+\newcommand{\clustalw}{{\tt ClustalW}}
+\newcommand{\dialign}{{\tt DIALIGN}}
+\newcommand{\mafft}{{\tt MAFFT}}
+\newcommand{\mavid}{{\tt MAVID}}
+\newcommand{\mlagan}{{\tt MLAGAN}}
+\newcommand{\muscle}{{\tt MUSCLE}}
+\newcommand{\pecan}{{\tt Pecan}}
+\newcommand{\poa}{{\tt POA}}
+\newcommand{\probcons}{{\tt ProbCons}}
+\newcommand{\tcoffee}{{\tt T-Coffee}}
+\newcommand{\seqantcoffee}{{\tt SeqAn::T-Coffee}}
+\newcommand{\statalign}{{\tt StatAlign}}
+
+\newcommand{\dart}{{\tt dart}}
+
+% BRAliBase 2.1
+\newcommand{\bralibaseTwoOne}{BRAliBase 2.1}
+\newcommand{\bralibaseTwoOneURL}{http://www.biophys.uni-duesseldorf.de/bralibase/}
+
+% SABmark
+\newcommand{\sabmark}{SABmark 1.65}
+\newcommand{\sabmarkURL}{http://bioinformatics.vub.ac.be/databases/databases.html}
+
+% BAliBASE 3
+\newcommand{\balibase}{BAliBASE 3}
+\newcommand{\balibaseURL}{http://www-bio3d-igbmc.u-strasbg.fr/balibase/}
+
+% RFAM
+\newcommand{\rfam}{RFAM}
+
+% ENCODE
+\newcommand{\encode}{ENCODE}
+
+\title{{\bf F}ast {\bf S}tatistical {\bf A}lignment}
+\author{Robert K. Bradley\footnote{To whom correspondence should be addressed: rbradley@math.berkeley.edu.} \and Ariel Schwartz \and Adam Roberts \and Sudeep Juvekar \and Jae Young \and Colin Dewey \and Ian Holmes \and Lior Pachter}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% to do: write me
+
+% emphasize alignment does not imply homology for most programs
+% sabmark, fp tests, random seq tests
+% only fsa has < 50\% fpr on sabmark
+% fsa is best on RNA (bralibase \& mix80)
+
+
+% based on the protein benchmarks:
+% there are 3 regimes: minor imcomplete homology, mixed homology and
+% no homology; 1 & 3 can be reliably aligned but not 2
+% fsa was the only tested program which was consistently useful for
+% homology detection among sequences
+
+Alignment is fun, tra la la.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% to do: rewrite per what we now understand about uncertainty, etc.
+\section{Why is another multiple alignment program needed?}
+
+The field of biological sequence alignment is very active, with numerous new alignment programs developed every year in response to increasing demand driven by rapidly dropping sequencing costs. The list of approximately 60 sequence alignment programs  on the {\tt wikipedia} compilation provides a lower bound for the number of available tools, and illustrates the confusing choice facing biologists who seek to select the ``best'' program for their studies. Although each program is accompanied by a publication claiming improvement over previous work, the \clustalw\ program \cite{ThompsonEtal94a,LarkinEtAl2007}, published in 1994, remains the most widely-used multiple sequence alignment program. Indeed, in a recent review of multiple sequence alignment \cite{EdgarBatzoglou2006}, the authors remark that ``to the best of our knowledge, no significant improvements have been made to the [\clustalw] algorithm since 1994 and several modern methods achieve better performance in accuracy, speed, or both.'' Therefore, it is natural to ask, ``Why do alignment programs continue to be developed, and why are new tools not more widely adopted by biologists?''
+
+A key issue in understanding the popularity of \clustalw\ is to recognize that it is difficult to benchmark alignment programs. Alignments represent homology relationships among the nucleotides, or amino acids, of the genomes of extant species, and it is impossible to infer the evolutionary history of genomes with absolute certainty. Comparisons of alignment programs therefore rely on databases of structural alignments for proteins and RNA or on simulated data for DNA. Either type of benchmark is easy to manipulate, and authors of alignment papers frequently tout their own programs at the expense of competitors' programs.  The result is that biologists are confronted with a myriad of publications and a plethora of programs, but have no clear guidance on what software to use. The difficulties are compounded by the fact that many programs use approaches which recycle ideas from previous methods, with only minor tweaks and improvements. For example, in the review \cite{EdgarBatzoglou2006}, the authors suggest {\em six} ``best current programs,'' some of which are acknowledged to have a ``similar design,'' and two of which are their own software.
+
+Adding to the difficulty of selecting software tools is the proliferation of alignment programs tailored for highly-specialized problems. This has resulted in different solutions for protein, RNA and DNA alignment problems, making it difficult for new (good) ideas with general relevance to become embedded in programs.
+Novel ideas are sometimes purposefully demonstrated only in a specialized setting in which the program outperforms competitors, thereby skirting the requirement of demonstrating practicality in competitive settings. Furthermore, the distribution of alignment publications among multiple conferences and journals in different fields makes it difficult to even keep track of recent developments and methodological breakthroughs.
+
+In lieu of these issues, biologists have favored the conservative approach of using the tried and trusted \clustalw\ program, although they frequently use it in conjunction with software which allows for manual editing of alignments \cite{ClampEtAl2004,others}. The rationale behind alignment-editing software is that trained experts should be able to correct alignments by visual inspection, and that effort is better expended by manually correcting alignments rather than searching for software that is unlikely to find the ``correct'' alignment anyway. Although manual editing approaches may be cumbersome, they have been used for large alignments (see e.g. \cite{HIV}). In fact, many published \clustalw\ alignments now include a footnote reassuring the reader that they have been corrected by hand.
+
+We therefore approached the alignment problem with the following goals in mind:
+\begin{enumerate}
+\item An approach which is guaranteed (in a statistical sense) to produce accurate alignments.
+Our approach seeks to find the ``expected true alignment'' of the input sequences given out statistical model.
+Explicitly incorporating a statistically-motived objective function,
+this ``expected accuracy'' approach to alignment allows us to visualize alignments according to different quality measures,
+including their expected accuracy, sensitivity, specificity, consistency and certainty.
+We therefore offer biologists a new way to compare alignments that allows them to quantitatively judge differences in alignment quality when they are performing manual edits.
+\item Statistically-sound methods for model selection and parametrization rather than heuristics. In particular, we sought an approach to alignment allowing us to use ``statistical alignment'' techniques \cite{Holmes2003,SuchardRedelings2006,BradleyHolmes2007,NovakEtAl2008} on large-scale problems.
+\item Robust results when faced with the wide range of alignment problems encountered today. We sought to create a single program which is capable of achieving high accuracies on protein, RNA and DNA sequences and is furthermore robust to the evolutionary distance of the sequences. Our approach brings the high accuracies previously available only for small-scale problems to large-scale problems such as aligning many sequences or orthologous regions of genomes.
+\item Creation of a modular code base so that future improvements in one aspect of alignment could easily be incorporated into a state-of-the-art alignment program. In particular, we aimed to create a collaborative infrastructure so that ``bioinformaticians with expertise in developing software for comparing genomic DNA sequences [can] pool their ideas and energy to produce a compact tool set that serves a number of needs of biomedical researchers'' \cite{Miller2001}.
+\end{enumerate}
+We achieve these goals by utilizing the ``distance-based'' approach to sequence alignment proposed in \cite{Schwartz2007} and implemented in the alignment program \amap\ \cite{SchwartzPachter2007}.
+Much as distance-based phylogenetic reconstruction methods like Neighbor-Joining build a phylogeny using only pairwise divergence estimates, a distance-based approach to alignment builds a multiple alignment using only pairwise estimations of homology.  This is made possible by the sequence annealing technique \cite{SchwartzPachter2007} for constructing multiple alignments from pairwise comparisons.
+
+The result of our work is \fsa, a new alignment program described below. We give an overview of the structure of \fsa\ and explain the details of its components. The appendices contain instructions for using the \fsa\ program and webserver. 
+
+%For example, the recently-developed \muscle\ \cite{Edgar2004b}, \probcons\ \cite{DoEtAl2005} and \amap\ \cite{SchwartzPachter2007} address the protein alignment problem.
+%\muscle\ has been particularly successful and has been rapidly adopted by many biologists.
+%The programs \murlet\ \cite{KiryuEtAl2007}, \stemloc\ \cite{Holmes2005} and \stemlocama\ \cite{BradleyPachterHolmesInPrep2008} use RNA structure predictions
+%to align non-coding RNA sequence.
+%Similarly, the new \pecan\ \cite{PatenBirney2008} and \dialign\ \cite{dialign} can perform the alignments of long DNA sequences
+%required for whole-genome alignment.
+%Some of these programs are ``crossovers'', but few can handle most sequence alignment problems.
+%For example, \muscle\ can align both protein and DNA, but fails on long DNA sequences.
+%Only \dialign\ addresses most alignment needs, but even it does not align RNA using structure.
+% we don't yet either...
+
+
+\section{Fast Statistical Alignment}
+
+% Work examples into above paragraphs and subsections.
+% For example, in anchor finding discuss mitochondrial alignment, or long DNA sequence.
+% Discuss 16S alignment in subset selection.
+% A protein alignment to illustrate gap cleaning.
+% Figure out where to put an example of a specific alignment (say of RNA). 
+
+\subsection{Overview}
+
+\figref{overview} shows an overview of the components of the \fsa\ alignment algorithm,
+described in detail in the following Section.
+
+\begin{figure}[!ptbh]
+  \centering
+  \includegraphics [scale=0.6] {figs/overview.pdf}
+  \caption{
+    \figlabel{overview}
+    Overview of the components constituting the \fsa\ alignment program.
+    The algorithms that are used in each component are highlighted in the accompanying boxes.
+    The bold arrows show the simplest mode of use for \fsa,
+    where posterior probabilities are calculated directly
+    using default parameters for all pairs of sequences
+    and the optional steps of anchor finding and iterative refinement are omitted.
+  }
+\end{figure}
+
+The {\bf input} to \fsa\ is a set of protein, RNA or DNA sequences.
+These sequences are assumed to be homologous, although \fsa\ is robust to non-homologous sequence (\secref{benchmarks}).
+The {\bf output} of \fsa\ is a global alignment of the input sequences which
+is a (local) optima of the expected accuracy under \fsa's statistical model.
+
+\fsa\ first performs pairwise comparisons of the input sequences to determine the 
+posterior probabilities that individual characters are aligned
+(note, however, that it does not yet actually align any sequences).
+While the number of possible pairwise comparisons is quadratic in the number of sequences being aligned,
+giving unfavorable runtimes for many sequences,
+\fsa\ overcomes this problem by reducing the number of pairs of sequences that are compared.
+This is accomplished using a randomized approach inspired by the Erd\"{o}s-Renyi theory of random graphs \cite{},
+thereby drastically reducing the computational cost of multiple alignment.
+
+While many alignment programs use a model with parameters tuned for best performance 
+on a particular dataset such as \balibase\ \cite{ThompsonEtAl2005} (this is notably so for \clustalw),
+\fsa\ re-estimates model parameters, including gap and substitution parameters, on the fly.
+This ``unsupervised query-specific learning'' alignment method,
+inspired by query-specific structure learning for graphical models,
+makes \fsa\ very robust:
+it can produce superior estimates of homology for sets of sequences
+which are subject to very different evolutionary constraints.
+
+\fsa\ aligns long sequences using an ``anchor annealing'' strategy,
+inspired by the recursive anchoring of \mavid\ \cite{BrayPachter2004}.
+Assuming that long, (near-) exact matches have a posterior probability $\sim 1$ of being aligned,
+\fsa\ finds a consistent set of such matches across the multiple alignment and
+uses these anchors to subdivide each pairwise comparison.
+This eliminates the need for prohibitively-expensive inference on long sequences
+and permits \fsa\ to align genome-scale data.
+
+After obtaining pairwise estimates of homology at the single-character level,
+\fsa\ uses the sequence annealing technique \cite{SchwartzPachter2007} to construct a multiple alignment.
+\fsa\ explicitly models the sensitivity/specificity trade-off inherent in multiple alignment
+and permits the user to choose a threshold appropriate to the target application.
+
+While \fsa\ utilizes only comparatively-cheap pairwise comparisons and never explicitly models all sequences simultaneously,
+it can nonetheless produce the accurate statistical information previously available only for
+computationally-expensive programs such as \baliphy\ \cite{SuchardRedelings2006} and \statalign\ \cite{NovakEtAl2008}.
+The included GUI allows the user to visualize the estimated reliabilities of alignments
+as well as the sequence annealing process itself.
+
+The architecture of \fsa\ reflects the inherent modularity of the distance-based approach to alignment.
+\fsa's inference engine uses the flexible \hmmoc\ code-generation tool \cite{Lunter2007}
+and has been parallelized using a separate module,
+alignments of long sequences are anchored with candidate matches found by the \mummer\ suffix trie matching tool \cite{KurtzEtAl2004},
+and \fsa's sequence annealing algorithm improves on the original implementation in \amap\ \cite{SchwartzPachter2007}.
+The stand-alone visualization tool uses statistical information produced by \fsa,
+but otherwise is completely independent.
+
+Each of these components can be improved independently of the others,
+allowing for rapid future improvements in distance-based alignment.
+For example, \fsa's entire statistical model could easily be altered to incorporate position-specific features or
+completely replaced with a discriminative or hybrid model.
+% and in fact the anchor annealing procedure can utilize this flexibility by altering the model's topology based on boundary conditions.
+
+
+
+\subsection{Core components} \seclabel{corecomponents}
+
+The components described here correspond roughly to the simplest mode of operation for \fsa,
+outlined in bold in \figref{overview}.
+
+\paragraph{Input and Output.}
+\fsa\ accepts FASTA-format input files and produces alignments in multi-FASTA or Stockholm format.
+
+\paragraph{Estimating posterior probabilities of alignment.}
+Distance-based alignment, relying on pairwise estimations of homology,
+operates on the posterior probability distributions that characters in two sequences are aligned.
+\fsa\ uses the standard three or five-state Pair Hidden Markov Model (Pair HMM) shown in \figref{hmm}
+to infer these posterior probabilities of alignment,
+as well as posterior probabilities that characters are unaligned or gapped.
+The structure of the Pair HMM and its parameters can be controlled
+through the command-line options (see \appref{optionlist} for details).
+
+The standard Forward-Backward algorithm on a Pair HMM has time complexity $O(L^2)$ for 
+two sequences of length $L$.
+
+\begin{figure}[!htpb]
+  \centering
+  \includegraphics [scale=0.4] {figs/hmm1set.pdf}
+  \caption
+  {\figlabel{hmm}
+    The Pair HMM used by \fsa.
+    \fsa\ can optionally use a five-state HMM, which has two sets of
+    Insert (I) and Delete (D) states
+    to generate a two-component geometric mixture distribution.
+    M is a Match state emitting aligned characters.
+  }
+\end{figure}
+
+\paragraph{Merging probabilities.}
+After calculating the posterior probabilities of alignment for characters in all sequence pairs,
+$\mathbb{P}(x_i \sim y_j | X, Y)$ that individual characters $x_i$ and
+$y_j$ are aligned and $\mathbb{P}(x_i \sim - | X, Y)$ that a character
+$x_i$ is gapped to sequence $Y$,
+\fsa\ sorts these probabilities according to weighting functions
+which are guaranteed to give a steepest-ascent hill-climbing algorithm
+(\appref{theorems}).
+
+
+\paragraph{Sequence annealing.}
+After estimating these posterior probabilites and sorting them,
+\fsa\ creates a multiple alignment with the sequence annealing technique \cite{SchwartzPachter2007}.
+
+Sequence annealing attempts to find the alignment with the minumum expected distance to the
+truth, computed for two sequences $X$ and $Y$ as
+\begin{align*}
+  \mathcal{A}_{optimal} &= \mathrm{argmin}_{\mathcal{A}^*} \, \mathbb{E}\left[ d\left(\mathcal{A}^*, \mathcal{A}\right) \right]_{\mathbb{P}\left(\mathcal{A} | \mathrm{X,Y}\right)} \, ,
+\end{align*}
+where the distance $d\left(\mathcal{A}^*, \mathcal{A}\right)$ 
+between two alignments is defined as the number of
+characters for which they make different homology statements
+(taking into account both matches and gaps).
+This distance is a true metric on alignments \cite{SchwartzPachter2007}.
+The alignment with the minimum expected distance to the truth is 
+equivalent to the alignment with the maximum expected accuracy,
+\begin{align*}
+  \mathcal{A}_{optimal} &= \mathrm{argmax}_{\mathcal{A}^*} \, \mathbb{E}\left[ Acc\left(\mathcal{A}^*, \mathcal{A}\right) \right]_{\mathbb{P}\left(\mathcal{A} | \mathrm{X,Y}\right)} \, ,
+\end{align*}
+where we define the accuracy $Acc\left(\mathcal{A}^*, \mathcal{A}\right)$
+of an alignment $\mathcal{A}^*$ with respect to a reference, ``true'' alignment $\mathcal{A}$ as
+the fractional number of characters for which they make
+identical homology statements.
+This accuracy measure provides a natural way to evaluate
+alignment quality.
+
+The posterior probabilities over alignments $\mathbb{P}\left(\mathcal{A} | X,Y\right)$
+used in the optimization are given by \fsa's statistical model (a Pair HMM).
+\fsa\ extends this definition of an optimal pairwise alignment to
+an optimal multiple alignment by taking sum-of-pairs over all
+sequences.  If the phylogeny is known then the sum can be re-weighted
+appropriately (ongoing work).
+
+Using this expected accuracy
+as an objective function for a greedy maximization,
+sequence annealing begins with the null alignment (all sequences unaligned) 
+and merges single columns (aligns characters)
+according to the corrresponding expected increase in
+$\mathbb{E}\left[ Acc\left(\mathcal{A}^*,\mathcal{A}\right) \right]_{\mathbb{P}\left(\mathcal{A} | \mathrm{data}\right)}$,
+the similarity to the truth under \fsa's statistical model.
+Whereas progressive alignment methods take the largest-possible steps in alignment space
+by aligning entire sequences at each step, the distance-based approach takes the smallest-possible steps
+of aligning single characters.
+
+As a greedy algorithm, sequence annealing first aligns the columns 
+which will give the largest (incremental) increase in the expected accuracy
+of the alignment.  
+\fsa\ therefore internally creates a series of alignments with increasing expected sensitivity
+and decreasing expected specificity\footnote{We use the term specificity because it is familiar; more precisely, we mean positive predictive value or precision.}.
+The final alignment, which has the highest expected accuracy,
+is the one most relevant in the majority of applications, but the user can view
+all intermediate alignments produced by the sequence annealing process with the GUI (see \secref{optionalcomponents}).
+
+\fsa\ allows the user to control the sensitivity/specificity trade-off of the sequence annealing algorithm by
+introducing a gap factor $\mathrm{gf}$ into the objective function being optimized.
+A gap factor $\mathrm{gf} = 1$ corresponds to optimizing the expected accuracy, in which case we stop 
+aligning characters when the probability that a character is aligned is equal to the 
+probability that it is unaligned (aligned to a gap);
+a lower gap factor emphasizes sensitivity and a higher gap factor specificity.
+By default \fsa\ uses $\mathrm{gf} = 1$.
+
+In the current implementation in \fsa, sequence annealing is a
+steepest-ascent hill-climbing algorithm for maximizing the expected
+accuracy criterion (\appref{theorems}).
+We have experimented with simulated annealing strategies instead of greedy construction of the alignment,
+but have found minimal performance increases. 
+Instead, sequence annealing (the greedy algorithm) followed by
+iterative refinement appears to be the best strategy to use (see
+\secref{optionalcomponents}).
+
+See \appref{theorems} for an in-depth discussion of the objective function
+and how it arises naturally from \fsa's representation of an alignment 
+as a partially ordered set (POSET) or directed acyclic graph (DAG).
+
+\paragraph{Minimizing indel events.}
+In \fsa's of,
+an alignment consists solely of a specification of homology.
+This definition differs from the standard definition of multiple alignment,
+which implies an evolutionary history of substitution and indel events.
+For example, \fsa\ (internally) considers the two alignments shown in \figref{gapcleaning} to be equivalent.
+
+% alignments created with texshade
+\begin{figure}[!htpb]
+  \centering
+  % hardcore latex: center both vertically and horizontally
+  \newcolumntype{S}{>{\centering\arraybackslash} m{.25\linewidth} }
+  \begin{tabular}{S S S}%{c c c}
+    \includegraphics [scale=1] {figs/tinyindel1.pdf} &
+    \includegraphics [scale=0.4] {figs/tinyindelposet.pdf} &
+    \includegraphics [scale=1] {figs/tinyindel2.pdf}
+  \end{tabular}
+  \caption
+  {\figlabel{gapcleaning}
+    Two alignments (left and right) which make the same homology statements and 
+    therefore are both represented by the same POSET (center);
+    see \appref{theorems} for a discussion of this view of alignments as POSETs.
+    The alignment on the right minimizes the number of gap-open events,
+    and as such is appropriate for analyses such as inferring indel frequencies
+    across a clade.
+    Alignments are displayed with TeXshade \cite{texshade}.
+  }
+\end{figure}
+
+This is problematic for comparative genomics analyses which use an alignment
+to infer evolutionary parameters such as indel frequencies across a clade.
+In order to output a single global alignment from which such evolutionary parameters can be inferred,
+we choose a topological ordering of the alignment POSET
+which corresponds to a maximum-parsimony interpretation of indel events.
+Qualitatively, \fsa\ outputs the global alignment with the minumum
+number of ``gap openings'' across the individual sequences
+(the right-hand alignment in \figref{gapcleaning}).
+
+\fsa\ finds this optimal (most-parsimonious) assignment of gap-open events
+with a depth-first search of the alignment POSET,
+which can be accomplished in time linear in the number of vertices and edges in the graph.
+A proof of why this greedy algorithm is optimal can be found in \appref{theorems}.
+
+
+\subsection{Optional components} \seclabel{optionalcomponents}
+
+\paragraph{Selection of a subset of pairs for alignment speedup.}
+\fsa\ can efficiently align hundreds or even thousands of sequences.
+By default it performs exhaustive distance-based alignment,
+which requires an all-pairs comparison of the $N$ sequences, costing
+$O(N^2 \cdot L^2)$.  However, this prohibitive computational cost can be sharply reduced by only 
+performing pairwise comparisons on a subset of all possible $N \cdot (N - 1) / 2$ sequence pairs.
+
+In order to ensure a complete alignment where no sequence is left unaligned,
+each sequence must be connected to every other sequence by a series of
+pairwise comparisons.  For $N$ input sequences, a minimum of $(N-1)$
+pairwise comparisons are necessary to give a complete alignment; this
+corresponds to building a spanning tree on the sequences.
+In order to select a randomized subset of pairs for comparison which falls
+between the extremes of $(N-1)$ and $N \cdot (N-1) / 2$ pairs,
+\fsa\ uses the theory of Erd\"{o}s-R\'enyi random graphs.
+By the Erd\"{o}s-R\'enyi theory,
+a random graph will almost surely be connected if the edge-creation
+probability satisfies $p > (1 + \epsilon) \log N / N$, which is very low for large $N$.
+Guided by this result, \fsa\ performs fast alignments by first
+constructing a spanning tree on the input sequences and then
+performing each possible pairwise comparison with some probability $p$
+proportional to the connectedness threshold.
+The savings are dramatic---for $N = 1,000$ sequences, the Erd\"{o}s-R\'enyi threshold probability is 0.007,
+corresponding to an algorithm which is over 100 times as fast as an
+all-pairs comparison---and we have observed little loss of accuracy
+from considering only a subset of pairs.
+
+This speedup reduces the time complexity of both inference and
+sequence annealing.  The cost of inference is reduced
+to $O\left(N \cdot \log N \cdot L^2\right)$ and the ``worst average case'' runtime of sequence annealing to
+$O\left(N \cdot \log N \cdot L^2 \log^2(N \cdot L)\right)$,
+where we align $N$ sequences of length $L$ by making $m \propto (N \log
+N)$ pairwise comparisons.
+
+
+\paragraph{Finding anchors.}
+\fsa\ can align megabase-long sequences using an ``anchor annealing'' strategy.
+Analogously to other genome alignment programs such as \mavid\
+\cite{BrayPachter2004}, \mlagan\ \cite{BrudnoEtAl2003}, \chaosdialign\
+\cite{BrudnoEtAl2004} and \pecan\
+\cite{PatenBirney2008}, \fsa\ uses long matches to anchor regions of
+the alignment and performs inference with dynamic programming
+in between anchors.  \fsa\ uses the fast suffix trie matching program
+\mummer\ \cite{KurtzEtAl2004} to find candidate anchors, and can find
+anchors in either nucleotide or protein space (by translating the
+sequence in all frames).  \fsa\ requires that anchors be maximal
+unique matches in both sequences (MUMs).  The restriction to unique
+matches helps to prevent false-positive anchors due to e.g. repetitive
+sequence: for example, a microsatellite can appear as a candidate anchor
+only if it appears exactly once, with identical copy number, in each
+sequence (see \figref{scl_extended} for an example).
+
+However, \fsa's strategy for finding a consistent set of maximal
+anchors differs markedly from that of other programs.  While most
+programs perform progressive or profile alignment and so only need to
+find anchors at the pairwise level, \fsa's distance-based approach
+permits it to find a consistent set of anchors across all sequences
+simultaneously, thereby making maximal use of additional constraints
+from other sequences.  As with sequence annealing described in
+\secref{corecomponents}, this ``anchor annealing'' can be accomplished
+efficiently with the Pearce-Kelly algorithm. \fsa\ uses the same
+code for both procedures, although the objective function is
+different: Anchor ``scores'' correspond to
+$p$-values under a null model rather than probabilities of homology,
+and so there are no ``gap'' probabilities $\mathbb{P}(x_i \sim - | X,Y)$
+or $\mathbb{P}(y_j \sim - |X,Y)$ which contribute to the
+anchor-annealing analog of the expected accuracy $\mathbb{E} \left[ \mathrm{AMA} \right]$.
+
+Because \fsa\ uses the very fast tool \mummer\ to find anchors, it can
+rapidly align closely-related sequences, such as mitochondrial DNA, for
+which anchors span most of the alignment, making costly dynamic
+programming unnecessary.
+
+% The anchor annealing procedure, although conceptually elegant, is elaborate and difficult to implement in practice. More detail is provided below.
+
+
+\paragraph{The Pair HMM and parameter estimation.}
+The distinct functional contraints acting on biological
+sequences give rise to very different patterns of molecular evolution,
+each implying distinct parametrizations of an appropriate model for alignment.  For
+example, if substitutions or indels are more frequent in one lineage
+than in the others, then using a single model for all sequences (which
+does not reflect these differing constraints) can give misleading
+results.  Nonetheless, sequence alignment algorithms traditionally use
+a single model for all sequences.
+
+% BLOSUM \cite{HenikoffEtal92} matrices for proteins, or
+% point-substitution models for DNA and RNA
+
+In order to overcome these difficulties, \fsa\ uses ``query-specific
+learning,'' wherein a different model is learned for each pairwise
+comparison (the ``query'').  This is done in a completely unsupervised
+framework: \fsa\ uses an unsupervised Expectation Maximization (EM) algorithm 
+to estimate transition (gap) and emission (substitution) probabilities of the Pair HMM on the fly.
+Despite its unsupervised nature, \fsa's query-specific learning needs
+remarkably little sequence data to effectively learn parameters.
+Standard alignment algorithms estimate parameters from thousands or
+tens of thousands of pairs of \emph{aligned} sequences;
+in contrast, we empirically observe good results with as little input data as two \emph{unaligned}
+DNA or RNA sequences of length 60 nucleotides or four \emph{unaligned}
+protein sequences of length 266 amino acids.\footnote{These figures
+correspond to observing each of the independent parameters of a substitution matrix four times.}
+
+While \fsa\ learns distinct transition parameters for every pair of
+query sequences regardless of the sequence composition, it 
+uses different learning strategies for nucleotide and amino acid
+emission matrices.  Because a pair emission matrix over aligned nucleotides has
+only $(4^2-1) = 15$ free parameters, \fsa\ can learn a different
+emission distrbution for every pairwise comparison of all but the
+shortest RNAs or DNAs.  In contrast, emission matrices over aligned amino acids
+have $(20^2-1) = 3,999$ free parameters, thereby preventing \fsa\ from
+learning independent models for each pair of proteins.  \fsa\
+therefore learns a single emission matrix using an all-pairs
+comparison for protein sequence.
+
+Because \fsa\ uses unsupervised learning on very sparse data, 
+overfitting is a serious concern.
+\fsa\ attempts to prevent overfitting by
+1) using a weak Dirichlet regularizer (prior) when estimating both
+transition and emission probabilities, and
+2) terminating parameter learning before the EM algorithm converges.
+By default the Dirichlet emission priors are scaled such that total number of pseudocounts for aligned characters
+is equal to the number of free parameters in a symmetric pair emission matrix.
+As is the case for other machine-learning algorithms, it can be shown that
+termination before convergence of query-specific learning is
+equivalent to a form of regularization.
+
+If there is insufficient sequence data for effective learning, then \fsa\ does not estimate
+parameters and instead uses default parameters to construct an alignment.
+The default parameters values, as well as seeds used for the learning
+algorithm, are discussed in \appref{optionlist}.
+
+\paragraph{Parallelization.}
+% to do: write me!
+
+
+\paragraph{Iterative refinement.}
+As a greedy algorithm, sequence annealing is only guaranteed to find a
+local optima of the expected accuracy.  \fsa\ therefore uses an
+iterative refinement strategy after sequence annealing terminates to
+locally improve the alignment.  For each round of iterative refinement,
+\fsa\ looks at every character's position in the multiple alignment
+and sees whether the objective function\footnote{By default this is
+  the expected accuracy; it can be modified according to the desired
+  sensitivity/specificity trade-off by changing the gap factor.} can
+be improved by moving it to another position (without violating the
+consistency constraints of the multiple alignment).  \fsa\ assembles a
+list of such candidate character shifts, orders the list by the
+expected change in the objective function, and then performs the
+shifts.  Iterative refinement terminates when there are no candidate
+shifts which improve the objective function.
+
+\paragraph{Visualization.}
+\fsa's included GUI permits the user to visually assess alignment quality under
+\fsa's statistical model according to different measures, including expected accuracy,
+sensitivity, specificity, consistency and certainty.  This permits
+biologists and bioinformaticians to incorporate reliability measures
+into downstream analyses, such as evolutionary rate measurements and
+phylogenetic reconstruction.  Incorporating such information can
+produce distinctly different results.  For example, over-aligned
+non-conserved sequence can cause a systematic bias
+towards long branch lengths; this can be ameliorated by incorporating
+the expected accuracy statistics produced by \fsa\ into reconstruction algorithms.
+\figref{lala} shows a sample protein alignment colored by the expected
+accuracy under \fsa's statistical model as well as the true accuracy
+(based on a reference structural alignment).
+
+\begin{figure}[!htpb]
+  Alignment accuracy according to \fsa's statistical model:
+  \begin{center}
+    \includegraphics[scale=0.42]{figs/RV12_BBS12030_fsa_coloring.png}
+  \end{center}
+  Alignment accuracy according to the reference structural alignment:
+  \begin{center}
+    \includegraphics[scale=0.42]{figs/RV12_BBS12030_reference_coloring.png}
+  \end{center}
+  \begin{flushright}
+    \includegraphics[scale=0.3]{figs/accuracy_legend.png}
+  \end{flushright}
+  \caption
+  {\figlabel{lala}
+    The Java GUI allows users to visualize the estimated alignment
+    accuracy under \fsa's statistical model.  \fsa's alignment is
+    colored according the expected accuracy under \fsa's statistical
+    model (top) as well as according to the ``true'' accuracy (bottom)
+    as given by comparing \fsa's alignment to the reference structural alignment.  
+    It is clear from inspection that
+    accuracies estimated under \fsa's statistical model correspond
+    closely to the true accuracies.  Sequences are from alignment
+    BBS12030 in the RV12 dataset of \balibase\ \cite{ThompsonEtAl2005}.
+  }
+\end{figure}
+
+\fsa's GUI can color alignments according to five different measures
+of alignment quality.  Characters $x_i$ in a multiple alignment
+can be colored according to:
+\begin{itemize}
+  \item Accuracy: The expected accuracy with which $x_i$ is aligned to other characters or gaps.
+  \item Sensitivity: The expected sensitivity with which $x_i$ is aligned to other characters.
+  \item Specificity: The expected specificity with which $x_i$ is aligned to other characters.
+  \item Certainty: The certainty with which $x_i$ is aligned correctly (whether there is a good alternate choice):
+  \item Consistency:  The consistency of the many pairwise comparisons used to construct the multiple alignment
+    and the implied optimality of the alignment of $x_i$ to other characters or gaps.
+\end{itemize}
+See \appref{gui} for detailed descriptions of how these measures are defined and calculated
+according to \fsa's statistical model.
+
+The GUI also provides a visual and statistical guide when manually editing alignments.
+
+
+\newpage
+%\section{Comparison to previous methods} \seclabel{benchmarks}
+\section{Testing on biological data} \seclabel{benchmarks}
+
+We benchmarked \fsa\ against databases of multiple alignments
+compiled from reference structural alignments, including protein
+databases (\balibase\ \cite{ThompsonEtAl2005} and \sabmark\
+\cite{WalleEtAl2005}), small RNA databases
+(\bralibaseTwoOne\ \cite{WilmEtAl2006}) and large RNA databases
+(\consan\ mix80 \cite{DowellEddy2006}).  We demonstrated
+\fsa's ability to align genomic regions by aligning sequences from the
+stem cell leukemia gene locus in four mammals.
+
+Alignment programs are commonly used to detect homology among input
+sequences.  We conducted a series of false-positive experiments
+to test whether commonly-used alignment programs
+can reliably identify homologous and non-homologous sequence.
+Surprisingly, we found that for most alignment programs, aligned
+sequences are not necessarily homologous, indicating that biologists
+should use caution when interpreting the multiple alignments produced
+by many commonly-used tools.
+
+We additionally performed a simple test of the consistency of common
+programs when aligning coding sequence: we aligned 1,502 genes
+orthologous across seven species of yeast in both nucleotide and
+protein space and compared the resulting alignments.  We found that
+many programs gave surprisingly discordant results, indicating that at
+least one of these two alignments produced by commonly-used programs
+is incorrect.
+
+
+\subsection{Protein sequence}
+
+\tabref{protein_benchmark} shows benchmarks of \fsa\ and other alignment programs,
+including \clustalw\ \cite{ThompsonEtal94a,LarkinEtAl2007}, \dialign\
+\cite{MorgensternEtAl96}, \mafft\ \cite{KatohToh2008}, \muscle\ \cite{Edgar2004b}, \probcons\
+\cite{DoEtAl2005}, \tcoffee\ \cite{NotredameEtAl2000}, and
+\seqantcoffee\ \cite{RauschEtAl2008},
+against the \balibase\ \cite{ThompsonEtAl2005} and \sabmark\ databases
+\cite{WalleEtAl2005}.
+\fsa\ in maximum-sensitivity mode had accuracy comparable to that of the
+best-performing program on \balibase, \mafft, and had accuracy
+superior to that of any other program on \sabmark.
+\fsa\ had higher positive predictive values (in both default
+and maximum-sensitivity modes) than any other tested program on all datasets.
+Remarkably, \fsa\ was the only tested program which achieved a
+mis-alignment rate $< 50\%$ on the standard \sabmark\ datasets.
+All other programs produced more incorrect than correct homology statements.
+
+In order to test the robustness of alignment programs to incomplete
+homology, we modified the \balibase\ database such that every
+alignment included a single false-positive random sequence.
+This is a realistic setup for biologists who might want to decide whether a
+sequence is orthologous to a particular protein family.
+With the exception of \fsa, the tested
+alignment programs suffered a false-positive rate increased by over
+25\% on this \balibase\ + fp dataset, indicating that they aligned 
+the random sequence with the homologous set.  In contrast, \fsa\ 
+left the random sequence unaligned and had an
+essentially-unchanged false-positive rate.
+
+
+%%%%%%%%%%%%%%%%%%
+% balibase
+%%%%%%%%%%%%%%%%%%
+
+% > getAlignmentStatistics(balibasePrograms,balibaseProgramNames,balibasebbDirectory,"all_families","BAliBASE 3 --All Datasets (full-length)",100,300*(10*9)/2)
+% [1] "-----------"
+% [1] "BAliBASE 3 --All Datasets (full-length)"
+% [1] "ClustalW: AMA = 66.3, SPS = 62.6, PPV = 61.7, FPR = 38.3, fraction pairs aligned = 1803.1"
+% [1] "DIALIGN: AMA = 68.4, SPS = 62.6, PPV = 68.2, FPR = 31.8, fraction pairs aligned = 1650.9"
+% [1] "FSA (gf = 0): AMA = 72.9, SPS = 67.7, PPV = 75.8, FPR = 24.2, fraction pairs aligned = 1558.4"
+% [1] "FSA (gf = 1): AMA = 69.7, SPS = 60.5, PPV = 85.3, FPR = 14.7, fraction pairs aligned = 1249.2"
+% [1] "FSA (gf = 2): AMA = 66.8, SPS = 56.2, PPV = 87.8, FPR = 12.2, fraction pairs aligned = 1159.7"
+% [1] "MAFFT: AMA = 74.2, SPS = 70.8, PPV = 70.8, FPR = 29.2, fraction pairs aligned = 1790.7"
+% [1] "MUSCLE: AMA = 70.1, SPS = 67, PPV = 66.4, FPR = 33.6, fraction pairs aligned = 1811.2"
+% [1] "ProbCons: AMA = 73.6, SPS = 70, PPV = 72.3, FPR = 27.7, fraction pairs aligned = 1725.4"
+% [1] "T-Coffee: AMA = 71.5, SPS = 66.7, PPV = 70.6, FPR = 29.4, fraction pairs aligned = 1684"
+% [1] "SeqAn::T-Coffee: AMA = 72.7, SPS = 69.1, PPV = 70, FPR = 30, fraction pairs aligned = 1756"
+
+% > getAlignmentStatistics(balibasePrograms,balibaseProgramNames,balibasebb_decoyDirectory,"all_families","BAliBASE 3 -- All Datasets (full-length) + fp",100,300*(10*9)/2)
+% [1] "-----------"
+% [1] "BAliBASE 3 -- All Datasets (full-length) + fp"
+% [1] "ClustalW: AMA = 59.4, SPS = 62.6, PPV = 53, FPR = 47, fraction pairs aligned = 1877.9"
+% [1] "DIALIGN: AMA = 67.8, SPS = 62.4, PPV = 62.7, FPR = 37.3, fraction pairs aligned = 1679.1"
+% [1] "FSA (gf = 0): AMA = 72, SPS = 67.6, PPV = 70.1, FPR = 29.9, fraction pairs aligned = 1577"
+% [1] "FSA (gf = 1): AMA = 73.9, SPS = 60.4, PPV = 84.3, FPR = 15.7, fraction pairs aligned = 1248"
+% [1] "FSA (gf = 2): AMA = 71.6, SPS = 56, PPV = 86.9, FPR = 13.1, fraction pairs aligned = 1158.8"
+% [1] "MAFFT: AMA = 67.6, SPS = 70.6, PPV = 61.2, FPR = 38.8, fraction pairs aligned = 1853.1"
+% [1] "MUSCLE: AMA = 62.9, SPS = 66.4, PPV = 56.8, FPR = 43.2, fraction pairs aligned = 1879"
+% [1] "ProbCons: AMA = 69.1, SPS = 69.8, PPV = 64, FPR = 36, fraction pairs aligned = 1762.3"
+% [1] "T-Coffee: AMA = 67.1, SPS = 66.6, PPV = 62.7, FPR = 37.3, fraction pairs aligned = 1729.5"
+% [1] "SeqAn::T-Coffee: AMA = 66.9, SPS = 68.8, PPV = 61, FPR = 39, fraction pairs aligned = 1812"
+
+
+%%%%%%%%%%%%%%%%%%
+% sabmark
+%%%%%%%%%%%%%%%%%%
+
+% > getAlignmentStatistics(balibasePrograms,balibaseProgramNames,sabmarkDirectory,"sup-twi","SABmark 1.65 -- Twilight & Superfamilies",100,300*(10*9)/2)
+% [1] "-----------"
+% [1] "SABmark 1.65 -- Twilight & Superfamilies"
+% [1] "ClustalW: AMA = 37.5, SPS = 43.9, PPV = 30.3, FPR = 69.7, fraction pairs aligned = 49.1"
+% [1] "DIALIGN: AMA = 47.8, SPS = 40.6, PPV = 33.6, FPR = 66.4, fraction pairs aligned = 27.2"
+% [1] "FSA (-gf 0): AMA = 51.4, SPS = 45.4, PPV = 38.6, FPR = 61.4, fraction pairs aligned = 24.4"
+% [1] "FSA (-gf 1): AMA = 59, SPS = 38.2, PPV = 51.9, FPR = 48.1, fraction pairs aligned = 11.9"
+% [1] "FSA (-gf 2): AMA = 59.3, SPS = 34.3, PPV = 56.2, FPR = 43.8, fraction pairs aligned = 9.7"
+% [1] "FSA (--maxsn): AMA = 51.3, SPS = 45.4, PPV = 38.6, FPR = 61.4, fraction pairs aligned = 24.4"
+% [1] "MAFFT: AMA = 43.6, SPS = 49.3, PPV = 35, FPR = 65, fraction pairs aligned = 46"
+% [1] "MUSCLE: AMA = 40.1, SPS = 45.7, PPV = 32.2, FPR = 67.8, fraction pairs aligned = 47.5"
+% [1] "ProbCons: AMA = 47, SPS = 50.1, PPV = 36.7, FPR = 63.3, fraction pairs aligned = 35.9"
+% [1] "T-Coffee: AMA = 45.3, SPS = 46.1, PPV = 34.7, FPR = 65.3, fraction pairs aligned = 35.7"
+% [1] "SeqAn::T-Coffee: AMA = 42.9, SPS = 47.3, PPV = 33.9, FPR = 66.1, fraction pairs aligned = 42.7"
+
+
+\begin{table}
+  \centering
+  \begin{tabular}{lrrr}
+    Program & \balibase & \balibase\ + fp & \sabmark \\
+    & (AMA / SPS / PPV) & (AMA / SPS / PPV) & (AMA / SPS / PPV) \\    \hline
+    \clustalw & 0.66 / 0.63 / 0.62 & 0.59 / 0.63 / 0.53 & 0.38 / 0.44 / 0.30 \\
+    \dialign & 0.68 / 0.63 / 0.68 & 0.68 / 0.62 / 0.63 & 0.48 / 0.41 / 0.34 \\
+    \fsa & 0.70 / 0.61 / 0.85 & {\bf 0.74} / 0.60 / 0.84 & {\bf 0.59} / 0.38 / 0.52 \\
+    \fsa\ (\opt{maxsn}) & 0.73 / 0.68 / 0.76 & 0.72 / 0.68 / 0.70 & 0.51 / 0.45 / 0.39 \\
+    \mafft & {\bf 0.74} / 0.71 / 0.71 & 0.68 / 0.71 / 0.61 & 0.44 / 0.49 / 0.35 \\
+    \muscle & 0.70 / 0.67 / 0.66 & 0.63 / 0.66 / 0.57 & 0.40 / 0.46 / 0.32 \\
+    \probcons & 0.74 / 0.70 / 0.72 & 0.69 / 0.70 / 0.64 & 0.47 / 0.50 / 0.37 \\
+    \tcoffee & 0.72 / 0.67 / 0.71 & 0.67 / 0.67 / 0.63 & 0.45 / 0.46 / 0.35 \\
+    \seqantcoffee & 0.73 / 0.69 / 0.70 & 0.67 / 0.69 / 0.61 & 0.43 / 0.47 / 0.34 
+  \end{tabular}
+  \caption{
+    \tablabel{protein_benchmark}
+    Comparisons of the accuracies (AMA), sensitivities (SPS) and positive
+    preditive values (PPV) of \fsa\ and other alignment methods on the
+    \balibase\ \cite{ThompsonEtAl2005} and \sabmark\
+    \cite{WalleEtAl2005} databases.  \fsa\ in default mode has
+    superior accuracy on the \balibase\ + fp and \sabmark\ datasets
+    and comparable performance in maximum-sensitivity mode on the \balibase\ dataset to the most
+    accurate method, \mafft.  Note that \fsa\ has significantly higher
+    positive predictive value than any other program on all datasets.
+    The \balibase\ + fp dataset
+    was designed to test the robustness of alignment programs to incomplete homology.
+    Traditional alignment programs, designed to maximize sensitivity,
+    suffer greatly-increased mis-alignment when even a single non-homologous sequence
+    is introduced; in contrast, \fsa\ is robust to the non-homologous sequence and has
+    an unchanged positive predictive value.
+    Remarkably, \fsa\ was the only tested program with a
+    mis-alignment rate of $< 50\%$ on the \sabmark\ dataset;
+    the majority of the homology statements made by other programs
+    were incorrect.
+    The \balibase\ dataset consisted of full-length sequences in all
+    reference sets RV11, RV12, RV20, RV30, RV40 and RV50; we created the
+    \balibase\ + fp dataset from the same reference sets by adding
+    a single false-positive randomized sequence added to each
+    alignment.  The \sabmark\ dataset consisted of the Twilight Zone
+    and Superfamilies datasets.
+  }
+\end{table}
+
+% \begin{figure}[!ptbh]
+%   \centering
+%   \begin{tabular}{cc}
+%     \includegraphics [scale=0.45] {figs/balibasebb_roc_all_families.pdf} &
+%     \includegraphics [scale=0.45] {figs/balibasebb_decoy_roc_all_families.pdf}
+%   \end{tabular}
+%   \caption{
+%     \figlabel{balibase_roc}
+%     Receiver Operator Characteristic (ROC) curves comparing the performance of \fsa\
+%     against previous methods on full-length sequences in the
+%     \balibase\ dataset \cite{ThompsonEtAl2005}.
+%     The left-hand plot was created from all reference sets RV11, RV12, RV20, RV30, RV40 and RV50;
+%     the right-hand plot was created from the same reference sets,
+%     but with a single false-positive randomized sequence added to each alignment.
+%     While \fsa\ in default mode has a sensitivity $15\%$ less than does \mafft,
+%     the most-sensitive program on the \balibase\ benchmark,
+%     it has a mis-alignment rate which is $50\%$ lower.
+%     Motivated by \sabmark's ``false-positive'' datasets, the
+%     \balibase\ false-positive experiment
+%     was designed to test the robustness of alignment programs to incomplete homology.
+%     Traditional alignment programs, designed to maximize sensitivity,
+%     suffer greatly-increased mis-alignment when even a single non-homologous sequence
+%     is introduced; in contrast, \fsa\ (with the exception of the
+%     maximum-sensitivity mode \opt{maxsn}) is robust to the non-homologous sequence and has
+%     an unchanged positive predictive value.
+%     The ROC curve for \fsa\ was created by varying the gap factor (gf),
+%     which controls the sensitivity/specificity trade-off.
+%   }
+% \end{figure}
+
+
+% \begin{figure}[!ptbh]
+%   \centering
+%   \begin{tabular}{cc}
+%     \includegraphics [scale=0.45] {figs/sabmark_roc_sup-twi.pdf} &
+%     \includegraphics [scale=0.45] {figs/sabmark_roc_sup_fp-twi_fp.pdf}
+%   \end{tabular}
+%   \caption{
+%     \figlabel{sabmark_roc}
+%     Receiver Operator Characteristic (ROC) curves comparing the performance of \fsa\
+%     against previous methods on the \sabmark\ dataset
+%     \cite{WalleEtAl2005}.  The left-hand plot was created from the
+%     standard \sabmark\ Twilight Zone and Superfamilies datasets;
+%     the right-hand plot was created from
+%     the ``false-positive'' versions of these datasets distributed with
+%     \sabmark.
+%     Remarkably, \fsa\ was the only tested program with a
+%     mis-alignment rate of $< 50\%$ on the standard benchmark;
+%     the majority of the homology
+%     statements made by other programs were incorrect.
+%     While \fsa\ had much lower mis-alignment rates on the
+%     false-positive datasets than did other programs, they were nonetheless
+%     unacceptably high, indicating that no current program is capable
+%     of reliably detecting homology on this difficult dataset.
+%     The ROC curve for \fsa\ was created by varying the gap factor (gf),
+%     which controls the sensitivity/specificity trade-off.
+%   }
+% \end{figure}
+
+\newpage
+\subsection{RNA sequence}
+
+\tabref{rna_benchmark} shows benchmarks of \fsa\ and the other tested alignment programs
+against the \bralibaseTwoOne\ \cite{WilmEtAl2006} and \consan\ mix80
+\cite{DowellEddy2006} databases.  \fsa\ outperformed all other programs
+on both datasets.
+
+\bralibaseTwoOne\ was assembled from the \rfam\ \cite{Rfam2005} RNA
+database and consists of small RNAs (average length of $\sim 150$
+nt).  \fsa\ gave improved performance even on this
+high-identity dataset where most programs did relatively well.
+
+The \consan\ mix80 dataset of
+alignments of Small and Large Subunit ribosomal RNAs, assembled from
+the European Ribosomal RNA database \cite{WuytsEtAl2004}, was created for training
+RNA structural alignment programs and provides a test of
+alignment programs on difficult, large-scale alignments.  The
+four alignments contain from 107 to 254 sequences, each 1-4 kilobases
+in length, with average percentage identity less than $< 50\%$.  Two
+tested alignment programs, \probcons\ and \seqantcoffee, were unable
+to align these large datasets.  This dataset demonstrates that \fsa's
+alignment speedup options (\secref{optionalcomponents}), 
+including performing inference only on a
+subset of all possible pairs (\opt{fast})
+and anchoring alignments instead of using the full dynamic programming matrix (\opt{anchored}), 
+are effective heuristics for large datasets.
+
+% bralibase21
+% > getAlignmentStatistics(bralibase21Programs,bralibase21ProgramNames,bralibase21Directory,"all_families","BRAliBase 2.1 -- All Families",100,300*(10*9)/2)
+% [1] "-----------"
+% [1] "BRAliBase 2.1 -- All Families"
+% [1] "ClustalW: AMA = 85.2, SPS = 86.3, PPV = 86.2, FPR = 13.8, fraction pairs aligned = 80.9"
+% [1] "DIALIGN: AMA = 82.1, SPS = 82.7, PPV = 85.3, FPR = 14.7, fraction pairs aligned = 77.5"
+% [1] "FSA (-gf 0): AMA = 91.1, SPS = 92.3, PPV = 92.3, FPR = 7.7, fraction pairs aligned = 80.6"
+% [1] "FSA (-gf 1): AMA = 91.1, SPS = 92, PPV = 93, FPR = 7, fraction pairs aligned = 79.6"
+% [1] "FSA (-gf 2): AMA = 90.5, SPS = 91.2, PPV = 93.9, FPR = 6.1, fraction pairs aligned = 78.1"
+% [1] "MAFFT: AMA = 90.1, SPS = 91.3, PPV = 90.8, FPR = 9.2, fraction pairs aligned = 81.2"
+% [1] "MUSCLE: AMA = 89.6, SPS = 90.7, PPV = 90.3, FPR = 9.7, fraction pairs aligned = 81.1"
+% [1] "ProbCons: AMA = 90.7, SPS = 92, PPV = 91.8, FPR = 8.2, fraction pairs aligned = 80.9"
+% [1] "T-Coffee: AMA = 81.2, SPS = 81.9, PPV = 83.8, FPR = 16.2, fraction pairs aligned = 78.7"
+% [1] "SeqAn::T-Coffee: AMA = 88.7, SPS = 89.8, PPV = 90, FPR = 10, fraction pairs aligned = 80.5"
+
+% mix80
+% > getAlignmentStatistics(mix80Programs,mix80ProgramNames,mix80Directory,"all_families","Consan mix80 -- All Datasets",100,300*(10*9)/2)
+% [1] "-----------"
+% [1] "Consan mix80 -- All Datasets"
+% [1] "ClustalW: AMA = 65.3, SPS = 65.3, PPV = 68.2, FPR = 31.8, fraction pairs aligned = 184894.2"
+% [1] "DIALIGN: AMA = 75.5, SPS = 74.6, PPV = 82.3, FPR = 17.7, fraction pairs aligned = 180191.5"
+% [1] "FSA (-gf 0 --fast): AMA = 74.1, SPS = 72.5, PPV = 84, FPR = 16, fraction pairs aligned = 176588.2"
+% [1] "FSA (-gf 1 --fast): AMA = 73.3, SPS = 69.3, PPV = 91.1, FPR = 8.9, fraction pairs aligned = 159853.9"
+% [1] "FSA (-gf 0 --fast --noanchored): AMA = 79, SPS = 79.2, PPV = 83.8, FPR = 16.2, fraction pairs aligned = 185302.4"
+% [1] "FSA (-gf 1 --fast --noanchored): AMA = 76.4, SPS = 73.2, PPV = 92.2, FPR = 7.8, fraction pairs aligned = 161603.2"
+% [1] "MAFFT: AMA = 76.6, SPS = 78.1, PPV = 77.3, FPR = 22.7, fraction pairs aligned = 194254.8"
+% [1] "MUSCLE: AMA = 74.2, SPS = 76, PPV = 74.4, FPR = 25.6, fraction pairs aligned = 196542.5"
+% [1] "T-Coffee: AMA = 37.6, SPS = 32.5, PPV = 39.8, FPR = 60.2, fraction pairs aligned = 159564.3"
+
+
+\begin{table}
+  \centering
+  \begin{tabular}{lrlr}
+    Program & \bralibaseTwoOne & Program & \consan\ mix80 \\
+    & (AMA / SPS / PPV) & & (AMA / SPS / PPV) \\    \hline
+    \clustalw & 0.85 / 0.86 / 0.86 & \clustalw & 0.65 / 0.65 / 0.68 \\
+    \dialign & 0.82 / 0.83 / 0.85 & \dialign & 0.76 / 0.75 / 0.82 \\
+    \fsa & {\bf 0.91} / 0.92 / 0.93 & \fsa\ (\opt{fast} \opt{noanchored}) & 0.76 / 0.73 / 0.92 \\
+    \fsa\ (\opt{maxsn}) & 0.91 / 0.92 / 0.92 & \fsa\ (\opt{fast} \opt{noanchored} \opt{maxsn}) & {\bf 0.79} / 0.79 / 0.84 \\
+    & & \fsa\ (\opt{fast} \opt{anchored}) & 0.73 / 0.69 / 0.91 \\
+    & & \fsa\ (\opt{fast} \opt{anchored} \opt{maxsn}) & 0.74 / 0.73 / 0.84 \\
+    \mafft & 0.90 / 0.91 / 0.91 & \mafft & 0.77 / 0.78 / 0.77 \\
+    \muscle & 0.90 / 0.91 / 0.90 & \muscle & 0.74 / 0.76 / 0.74 \\
+    \probcons & 0.91 / 0.92 / 0.92 & \probcons & (failed to align) \\
+    \tcoffee & 0.81 / 0.82 / 0.84 & \tcoffee & 0.38 / 0.33 / 0.40 \\
+    \seqantcoffee & 0.89 / 0.90 / 0.90 & \seqantcoffee & (failed to align) \\
+  \end{tabular}
+  \caption{
+    \tablabel{rna_benchmark}
+    Comparisons of the accuracies (Acc), sensitivities (SPS) and positive
+    preditive values (PPV) of \fsa\ and other alignment methods on the
+    the \bralibaseTwoOne\ dataset of small
+    RNAs \cite{WilmEtAl2006} and the \consan\ mix80 dataset of Small
+    and Large Subunit ribosomal RNAs \cite{DowellEddy2006}.
+    \fsa\ dominated all other tested programs on both benchmarks,
+    producing alignments with both better sensivity and specificity.
+    The \bralibaseTwoOne\ dataset consisted of all alignments with 15 sequences
+    (the largest alignments).
+    The mix80 dataset provided difficult alignment problems: The four
+    alignments each contain from 107 to 254 sequences of approximately
+    1-4 kilobases in length, with average percentage identity less
+    than $< 50\%$.
+    Two program, \probcons\ and \seqantcoffee, were
+    incapable of even aligning these large datasets.
+    When run in \opt{fast} mode, \fsa\ considers only a subset ($\sim
+    20\%$ in this case) of all sequence pairs.  In \opt{noanchored} mode
+    \fsa\ uses standard dynamic programming on the entire sequences;
+    in \opt{anchored} mode \fsa\ uses anchors for speed.
+    While anchoring reduced sensitivity, the mis-alignment rate was essentially unchanged.
+  }
+\end{table}
+
+% \begin{figure}[!ptbh]
+%   \centering
+%   \begin{tabular}{cc}
+%     \includegraphics[scale=0.45]{figs/bralibase21_roc_all_families.pdf} &
+%     \includegraphics[scale=0.45]{figs/mix80_roc_all_families.pdf}
+%   \end{tabular}
+%   \caption{
+%     \figlabel{rna_benchmark}
+%     Receiver Operator Characteristic (ROC) curve comparing the performance of \fsa\
+%     against previous methods on the \bralibaseTwoOne\ dataset of small
+%     RNAs \cite{WilmEtAl2006} and the \consan\ mix80 dataset of Small
+%     and Large Subunit ribosomal RNAs \cite{DowellEddy2006}.
+%     The \bralibaseTwoOne\ dataset consisted of all alignments with 15 sequences (the largest alignments).
+%     \fsa\ dominated all other tested programs on both benchmarks,
+%     producing alignments with both better sensivity and specificity.
+%     The mix80 dataset provides difficult alignment problems: The four
+%     alignments each contain from 107 to 254 sequences of approximately
+%     1-4 kilobases in length, with average percentage identity less
+%     than $< 50\%$.
+%     \probcons\ and \seqantcoffee\ were
+%     incapable of aligning these large datasets; \tcoffee\ had a
+%     sensitivity of 0.33 and mis-alignment rate of 0.60 and so no point
+%     is visible on the plot.
+%     When run in \opt{fast} mode, \fsa\ considers only a subset ($\sim
+%     20\%$ in this case) of all sequence pairs; \opt{noanchored} mode
+%     forces \fsa\ to perform exhaustive dynamic programming instead of
+%     using anchors for speed.  While anchoring reduced
+%     sensitivity, the mis-alignment rate was essentially unchanged.
+%     The ROC curve for \fsa\ was created by varying the gap factor (gf),
+%     which controls the sensitivity/specificity trade-off.
+%   }
+% \end{figure}
+
+
+\newpage
+\subsection{DNA sequence}
+
+% portions of the \encode\ region 1 dataset
+% \cite{BirneyEtAl2007,MarguliesEtAl2007}, which contains the
+% well-studied Cystic fibrosis transmembrane conductance regulator
+% (CFTR) gene.
+
+% to do: talk more about scl
+We tested \fsa's ability to align long genomic sequences by aligning
+the stem cell leukemia (SCL) gene locus.  
+The exons and coding regions of this well-studied locus, which have
+been experimentally characterized in human, dog and mouse
+\cite{ChapmanEtAl2004}, are clearly visible as islands of conservation
+in \fsa's alignment.  \figref{scl_extended} shows an alignment of the
+extended SCL locus in human, dog, mouse and rat;
+
+% to do: label figure with H, D, M and R
+\begin{figure}[!ptbh]
+  \centering
+  \includegraphics[scale=0.7]{figs/hs-cf-mm-rn_fsa_gf1_central_synplot.pdf}
+  \caption{
+    \figlabel{scl_extended}
+    \fsa's alignment of sequences from human, dog, mouse and rat in the
+    extended SCL locus (KCY and past CYP).  Coding sequence (red) and
+    exons (beige) show up clearly as spikes in the conservation
+    profile of \fsa's alignment.  Long stretches of repetitive
+    sequence (blue) are left largely unaligned; while \fsa\
+    performs no repeat masking and has no explicit model of repetitive
+    sequence, its requirement that anchors be unique prevents almost
+    all repeats from contributing to the multiple alignment.
+    From top to bottom, annotations for sequences are human (H), dog
+    (D), mouse (M) and rat (R).
+    Figure was produced with SynPlot \cite{GottgensEtAl2001}; sequence
+    data is from http://hscl.cimr.cam.ac.uk/data/comp\_scl\_public.html \cite{ChapmanEtAl2004}.
+    \fsa\ was run with translated anchoring (minimum anchor length of
+    five amino acids).
+  }
+\end{figure}
+
+
+% to do:
+% - add some quantitative measure of exon coverage
+
+
+\newpage
+\subsection{Unrelated sequence}
+
+% randomprot
+% > getAlignmentStatistics(randomprotPrograms,randomnucProgramNames,randomprotDirectory,"all_families","50 Random Protein Alignments",100,300*(10*9)/2)
+% [1] "-----------"
+% [1] "50 Random Protein Alignments"
+% [1] "ClustalW: AMA = 3.4, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 96.6"
+% [1] "DIALIGN: AMA = 76.3, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 23.7"
+% [1] "FSA (-gf 0): AMA = 73, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 27"
+% [1] "FSA (-gf 1): AMA = 94.7, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 5.3"
+% [1] "MAFFT: AMA = 16.7, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 83.3"
+% [1] "MUSCLE: AMA = 11.4, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 88.6"
+% [1] "ProbCons: AMA = 49.1, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 50.9"
+% [1] "T-Coffee: AMA = 37.3, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 62.7"
+% [1] "SeqAn::T-Coffee: AMA = 26.4, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 73.6"
+
+% randomnuc
+% > getAlignmentStatistics(randomnucPrograms,randomnucProgramNames,randomnucDirectory,"all_families","50 Random DNA Alignments",100,1000*(10*9)/2)
+% [1] "-----------"
+% [1] "50 Random DNA Alignments"
+% [1] "ClustalW: AMA = 4.8, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 95.2"
+% [1] "DIALIGN: AMA = 83.5, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 16.5"
+% [1] "FSA (-gf 0): AMA = 78.7, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 21.3"
+% [1] "FSA (-gf 1): AMA = 89.6, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 10.4"
+% [1] "MAFFT: AMA = 6.6, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 93.4"
+% [1] "MUSCLE: AMA = 19.8, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 80.2"
+% [1] "ProbCons: AMA = 22.7, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 77.3"
+% [1] "T-Coffee: AMA = 24.6, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 75.4"
+% [1] "SeqAn::T-Coffee: AMA = 22.2, SPS = NaN, PPV = 0, FPR = 100, fraction pairs aligned = 77.8"
+
+% to do:
+% randomgenome
+
+
+In order to further test the appropriateness of using
+popular alignment programs to detect homology between sequences, we
+conducted a large-scale random-sequence experiments.  We generated
+three datasets of random sequences, simulating protein, DNA and genomic regions.
+The results, show in \tabref{random}, clearly demonstrate that for
+most alignment programs, aligned sequences are not necessarily
+homologous.
+
+\begin{table}[!htbp]
+  \centering
+  \begin{tabular}{lrrclr}
+    Program & Protein & DNA & \hspace{1in} & Program & Genomic region
+    \\ \hline
+    \clustalw & 97\% & 95\% \\
+    \dialign & 24\% & 17\% \\
+    \fsa\ (\opt{maxsn}) & 27\% & 21\% \\
+    \fsa & {\bf 5}\% & {\bf 10}\% \\
+    \mafft & 83\% & 93\% \\
+    \muscle & 89\% & 80\% \\
+    \probcons & 51\% & 77\% \\
+    \tcoffee & 63\% & 75\% \\
+    \seqantcoffee & 74\% & 78\% \\
+  \end{tabular}
+  \caption{
+    \tablabel{random}
+    Large-scale random sequence tests indicate that for most alignment
+    programs, aligned sequences are not necessarily homologous.
+    Only two alignment programs, \fsa\ and \dialign, left the majority
+    of the random protein and DNA sequence unaligned.
+    % to do: comment on random genome tests
+    Even when run in maximum-sensitivity mode (\opt{maxsn}), \fsa\
+    aligned only a small fraction of the random sequence.
+    Results on Protein and DNA are from \cite{BradleyEtAl2008b}.
+  }
+\end{table}
+
+
+\newpage
+\subsection{Concordance between amino acid and nucleotide alignments}
+
+
+% Colin's results:
+%
+% ALIGNER                MEDIAN        MEAN
+% fsa-unanchored        0.958        0.945
+% fsa-anchored        0.956        0.943
+% mafft                0.955        0.932
+% clustalw        0.943        0.914
+% dialign-tx        0.939        0.917
+% dialign                0.936        0.912
+% muscle                0.937        0.915
+% probcons        0.93        0.902
+% seqan_tcoffee        0.929        0.905
+% tcoffee                0.9245        0.897
+% 
+% FSA remains on top.  One note for tcoffee is that I had to use "- 
+% special_mode low_memory" to get the alignments to go in a reasonable  
+% amount of memory.  The documentation says this actually increases  
+% accuracy, so that should be ok.
+
+\begin{table}[!htbp]
+  \centering
+  \begin{tabular}{lr}
+    Program & Alignment similarity (average) \\ \hline
+    \clustalw & 0.914 \\
+    \dialign & 0.912 \\
+    \fsa & {\bf 0.943} \\
+    \fsa\ (\opt{unanchored}) & {\bf 0.945} \\
+    \mafft & 0.932 \\
+    \muscle & 0.915 \\
+    \probcons & 0.902 \\
+    \tcoffee & 0.897\\
+    \seqantcoffee & 0.905 \\
+  \end{tabular}
+  \caption{
+    \tablabel{concordance}
+    We assessed the concordance between alignments obtained in
+    nucleotide and amino acid space by aligning all 1,502 genes in
+    \emph{Saccharomyces cerevisiae} which have orthologs in the six
+    releated yeast species \emph{S. paradoxus}, \emph{S. mikatae},
+    \emph{S. kudriavzevii}, \emph{S. bayanus}, \emph{S. castellii},
+    and \emph{S. kluyveri} (this dataset was analyzed in
+    \cite{WongEtAl2008}).  Alignments produced by \fsa\ (in both
+    anchored and unanchored modes) had the highest concordance.
+    Alignment similarity between alignments computed in nucleotide and
+    amino acid space was assessed by converting the amino acid
+    alignment to the implied nucleotide alignment and computing the
+    alignment similarity (the proportion of identical homology
+    statements made by the alignments; see
+    \cite{SchwartzPachter2007} for details) between them.
+  }
+\end{table}
+
+
+
+\newpage
+\subsection{Runtimes}
+
+% to do: make table of runtimes for some dataset
+
+\newpage
+\section{Discussion}
+
+\fsa\ is neato.
+
+
+
+\newpage
+\section{Contributions and Acknowledgments}
+\fsa\ borrows heavily from previous work, both in its code base and its intellectual foundations. 
+
+\subsection{Ideas}
+The distance-based approach to multiple alignment was proposed in \cite{Schwartz2007,SchwartzPachter2007}. This included the idea of modifying the accuracy criterion suggested in Durbin \cite{DurbinEtAl98} and Holmes and Durbin \cite{HolmesDurbin98} to include gaps, and the demonstration that the resulting modified expected accuracy could be used to control the expected modeler and developer scores. 
+Furthemore, \cite{Schwartz2007,SchwartzPachter2007} introduced the sequence annealing approach to building multiple alignments, via the description of alignments using partially ordered sets \cite{MorgensternEtAl96,MorgensternEtAl1999,LeeGrassoSharlow2002}.
+
+The query-specific learning alignment method for re-estimating parameters on the fly
+was inspired by \cite{Lunter2007} and developed by Robert Bradley. 
+
+The iterative refinement technique \cite{HirosawaEtAl1995} as applied in the context of sequence annealing was developed by Sudeep Juvekar.
+
+Jae Young and Colin Dewey parallelized the \fsa\ algorithm using a modification of the approach in \cite{Lopes2005}.
+
+The coloring in the GUI according to posterior probabilities of alignment is inspired by the AU viewer of \baliphy\ \cite{SuchardRedelings2006}.
+
+
+\subsection{Software}
+The sequence annealing implementation in \fsa\ is based on Ariel Schwartz's \amap\ program \cite{SchwartzPachter2007},
+which implements the Pearce-Kelly algorithm \cite{PearceKelly2007}.
+
+\fsa's query-specific learning uses code created with Gerton Lunter's \hmmoc\ compiler for HMMs \cite{Lunter2007}.
+% \hmmoc\ uses a high-level description of a HMM to generate fast and reliable code implementing common algorithms,
+% including Viterbi, Forward, Backward and Baum-Welch.
+The ``aligner'' example distributed with \hmmoc, which implements a learning procedure for gap parameters,
+was an inspiration for \fsa's learning strategies.
+\fsa's banding code is taken directly from the ``aligner'' example.
+
+Sudeep Juvekar implemented the iterative refinement technique.
+
+\fsa\ includes sequence and alignment representation code from Ian
+Holmes's \dart\ library \cite{Holmes98b}.  Several Perl packages
+distributed with \fsa\ are derived from packages of the same name in \dart.
+
+Adam Roberts developed the GUI using a preliminary version developed by Michael Smoot. 
+
+\subsection{Contributions}
+The development of \fsa\ was led by Robert Bradley, who wrote most of the code base, 
+integrated the components mentioned above, 
+and solved many of the technical challenges involved in creating a statistically-sound, 
+practical, fast, sequence annealing-based multiple alignment program. 
+
+Robert Bradley, Colin Dewey, Lior Pachter and Ariel Schwartz constituted the core development team and managed the project. 
+
+Robert Bradley, Colin Dewey and Sudeep Juvekar conducted the \fsa\ benchmarks.
+
+The theorems in \appref{theorems} are due to Robert Bradley and Lior
+Pachter, with the exception of the steepest-ascent result, 
+which is from \cite{SchwartzPachter2007}.
+
+The majority of the text was written by Robert Bradley and Lior Pachter.
+
+\newpage
+% make sure there is NO WHITESPACE in the list of .bib files to include!
+% it will make bibtex freak out
+\bibliography{manual}
+\bibliographystyle{plos}
+
+
+
+\newpage
+\appendix
+
+\section{Requirements and Installation}
+\fsa\ is released under the GNU General Public License. 
+The source code can be downloaded from its SourceForge project
+homepage, http://fsa.sourceforge.net/, and should build and run
+smoothly on most *NIX machines,
+including Mac OS X and popular distributions of Linux.
+The program is compiled by navigating to the \fsa\ root directory
+({\tt fsa/}) and typing the standard configure, make, make install.
+In order to align long DNA sequences, \fsa\ requires that \mummer\
+\cite{KurtzEtAl2004} be installed.
+
+\section{Webserver}
+Alignment jobs can be submitted to the \fsa\ webserver at
+http://orangutan.math.berkeley.edu/fsa/.  Due to computational
+constraints, large alignment jobs involving hundreds of sequences or
+very long sequences will not be completed.
+
+
+\section{GUI} \applabel{gui}
+In order to use \fsa's GUI to interact with alignments, run \fsa\ with
+the \opt{gui} option.  If running a sequence file myseqs.fasta as
+\newline
+{\tt fsa --gui myseqs.fasta}
+\newline
+then the GUI is subsequently invoked as
+\newline
+{\tt java -jar display/mad.jar myseqs.fasta}
+\newline
+If you wish to also color an alignment myseqs.mfa of these sequences,
+invoke the GUI as
+\newline
+{\tt java -jar display/mad.jar myseqs.fasta myseqs.mfa}
+\newline
+
+\fsa's GUI can color alignments according to five different measures
+of alignment quality.  A character $x_i$ in a multiple alignment
+$\mathcal{A}^*$ can be colored according to one of the following
+measures, all of which are normalized to $[0, 1]$:
+
+\paragraph{Accuracy.} The expected accuracy with which $x_i$ is aligned to other characters or gaps in the column.
+\begin{align*}
+  \mathrm{Accuracy}\,(x_i) &= 2 \cdot \sum_{Y : x_i \sim y_j \in \mathcal{A}^*} \mathbb{P}(x_i \sim y_j | X,Y) + \sum_{Y : x_i \sim - \in \mathcal{A}^*}  \mathbb{P}(x_i \sim - | X,Y) \\
+  & \qquad \bigg\slash\quad \left( 2 \cdot \left\vert \left\{Y : x_i \sim y_j \in \mathcal{A}^*\right\} \right\vert + \left\vert \left\{Y : x_i \sim - \in \mathcal{A}^*\right\} \right\vert \right)
+\end{align*}
+This definition is analogous to the definition of expected alignment accuracy
+$\mathbb{E}\left[ Acc\left(\mathcal{A}^*\right) \right]_{\mathbb{P}\left(\mathcal{A} | data\right)}$
+given previously, but restricted to a single character $x_i$ in the alignment.
+The denominator ensures that $\mathrm{Accuracy}\,(x_i)$ is normalized to $[0,1]$.
+
+\paragraph{Sensitivity.} The expected sensitivity with which $x_i$ is aligned to other characters in the column.
+\begin{align*} \mathrm{Sensitivity}\,(x_i)
+  &= \sum_Y \mathbb{E} \left[ \mathrm{tp} \right]_{\mathbb{P}\left(\mathcal{A} | X,Y\right)} \quad\bigg\slash\quad \sum_Y \mathbb{E} \left[ \mathrm{tp} + \mathrm{fn} \right]_{\mathbb{P}\left(\mathcal{A} | X,Y\right)} \\
+  &= \sum_{Y : x_i \sim y_j \in \mathcal{A}^*} \mathbb{P}(x_i \sim y_j | X,Y) \quad\bigg\slash\quad \sum_Y \sum_{y_j \in Y} \mathbb{P}(x_i \sim y_j | X,Y) \, ,
+\end{align*}
+where tp = true positives and fn = false negatives.
+
+\paragraph{Specificity.} The expected specificity with which $x_i$ is aligned to other characters in the column.
+\begin{align*} \mathrm{Specificity}\,(x_i)
+  &= \sum_Y \mathbb{E} \left[ \mathrm{tp} \right]_{\mathbb{P}\left(\mathcal{A} | X,Y\right)} \quad\bigg\slash\quad \sum_Y \mathbb{E} \left[ \mathrm{tp} + \mathrm{fp} \right]_{\mathbb{P}\left(\mathcal{A} | X,Y\right)} \\
+  &= \sum_{Y : x_i \sim y_j \in \mathcal{A}^*} \mathbb{P}(x_i \sim y_j | X,Y) \quad\bigg\slash\quad \left\vert \left\{Y : x_i \sim y_j \in \mathcal{A}^*\right\} \right\vert \, ,
+\end{align*}
+where tp = true positives and fp = false positives.
+
+\paragraph{Certainty.} The certainty with which $x_i$ is aligned correctly (whether there is a good alternate choice) to other characters or gaps in the column:
+\begin{align*}
+  \mathrm{Certainty}\,(x_i) &= 2 \cdot \sum_{Y : x_i \sim y_j \in \mathcal{A}^*} \mathbb{P}(x_i \sim y_j | X,Y) + \sum_{Y : x_i \sim - \in \mathcal{A}^*}  \mathbb{P}(x_i \sim - | X,Y) \\
+  & \qquad \bigg\slash\quad \left( 2 \cdot \sum_{Y : x_i \sim y_j \in \mathcal{A}^*} \mathrm{altmax}_{y_j} \, \mathbb{P}(x_i \sim y_j | X,Y) \right. \\
+    & \qquad\qquad\qquad \left. + \sum_{Y : x_i \sim - \in \mathcal{A}^*} \mathrm{altmax}_{y_j} \, \mathbb{P}(x_i \sim y_j | X,Y) \right) \, ,
+\end{align*}
+where $\mathrm{altmax}_{y_j} \mathbb{P}(x_i \sim y_j | X,Y)$ is the probability of the second-best choice for
+aligning $x_i$ to either to a character $y_j$ or a gap in $Y$.
+As defined above, this measure can range from $[0,\infty]$; we normalize it to $[0,1]$ for display in the GUI by taking
+\[
+\mathrm{Certainty}\,(x_i) \leftarrow \left\{
+  \begin{array}{rl}
+    0 & \text{if } \mathrm{Certainty}\,(x_i) < 1 \\
+    \log \mathrm{Certainty}\,(x_i) \slash \log 5 & \text{if } 0 \le \mathrm{Certainty}\,(x_i) \le 5 \\
+    1 & \text{if } \mathrm{Certainty}\,(x_i) > 5 \\
+  \end{array} \right.
+\]
+
+\paragraph{Consistency.} The consistency of the many pairwise comparisons used to construct the multiple alignment and the implied optimality of the alignment of $x_i$ to other characters or gaps in the column.
+\begin{align*}
+  \mathrm{Consistency}\,(x_i) &= 2 \cdot \sum_{Y : x_i \sim y_j \in \mathcal{A}^*} \mathbb{P}(x_i \sim y_j | X,Y) + \sum_{Y : x_i \sim - \in \mathcal{A}^*}  \mathbb{P}(x_i \sim - | X,Y) \\
+  & \qquad \bigg\slash\quad \left( 2 \cdot \sum_{Y : x_i \sim y_j \in \mathcal{A}^*} \max_{y_j} \, \mathbb{P}(x_i \sim y_j | X,Y) \right. \\
+    & \qquad\qquad\qquad \left. + \sum_{Y : x_i \sim - \in \mathcal{A}^*} \max_{y_j} \mathbb{P}(x_i \sim y_j | X,Y) \right) \, ,
+\end{align*}
+where $\max_{y_j} \mathbb{P}(x_i \sim y_j | X,Y)$ is the probability of the best choice for
+aligning $x_i$ to either a character $y_j$ or a gap in $Y$.
+The consistency measure is related to the certainty measure, but note that it is already normalized to $[0,1]$.
+
+
+
+\section{Parallelization}
+% to do: write me!
+
+
+\section{Complete list of options} \applabel{optionlist}
+
+\fsa\ attempts to guess appropriate settings for the input sequences
+based on the sequence composition (nucleotide or protein),
+average sequence length and number of input sequences.
+You can get fine-grained control over its inference procedures with the command-line options described below.
+Use the \opt{help} flag to see descriptions of all options.
+
+Any boolean option (e.g. \opt{learngap}) can be disabled by
+prepending \opt{no} (e.g. \opt{nolearngap}).
+
+\paragraph{Logging options.}
+The progress of the algorithm can be assessed by adjusting the log
+level as \opt{log} [0-10].  Log level \opt{log} 7 reports progress
+of the dynamic programming and sequence annealing procedures and is
+recommended for big alignment jobs.
+
+\paragraph{Output options.}
+\fsa\ produces multi-FASTA (MFA) format alignments by default.  Use
+\opt{stockholm} to produce Stockholm-format alignments instead.
+
+Use \opt{write-params} and \opt{write-posteriors} to record the
+learned emission parameters (substitution matrices) and pairwise posterior
+probability matrices to disk.
+See \secref{utility} for information on how to view these graphically.
+
+You record and subsequently view all intermediate alignments produced
+by the sequence annealing process.  Use \opt{gui} to record them
+formatted for the Java interactive GUI.
+
+\paragraph{Pair HMM model options.}
+Use \opt{indel}2 to use a Pair HMM with 2 sets of indel states.
+The transition probabilities of the model can be set directly with the
+options illustrated in \figref{hmmlabeled}. 
+The substitution model for nucleotide or amino acid sequence can be
+chosen with the \opt{model} option.  
+For DNA or RNA, the model can be either the Jukes-Cantor \cite{JukesCantor69} or
+Tamura-Nei \cite{TamuraNei1993} model (default is Tamura-Nei).  These models are
+further parametrized with the \opt{time}, \opt{alphar},
+  \opt{alphay} and \opt{beta} options.
+Protein sequences use the BLOSUM62 substitution matrix transformed
+such that the equilibrium distribution is equal to the empirical
+distribution over amino acids in the input sequences.
+
+\begin{figure}[!htpb]
+  \centering
+  \includegraphics [scale=0.4] {figs/hmm1set_labeled.pdf}
+  \caption
+  {\figlabel{hmmlabeled}
+    The Pair HMM used by \fsa\ with transitions labeled by the
+    corresponding command-line options.
+    \fsa\ can optionally use a five-state HMM, which has two sets of
+    Insert (I) and Delete (D) states; use \opt{indel}2 to trigger
+    this option and \opt{gapopen}2 and \opt{gapextend}2 to
+    control the indel parameters for the second set of states.
+  }
+\end{figure}
+
+Unless specified otherwise, \fsa\ will use the transition and emission
+probabilities (whether chosen automatically or specified via
+command-line options) as seeds for the query-specific learning algorithm.
+
+\paragraph{Parameter estimation options.}
+\fsa's query-specific learning uses unsupervised EM to learn
+appropriate parameters for each pair of input sequences.
+The \opt{learngap}, \opt{learnemit-bypair} and
+\opt{learnemit-db} options control whether \fsa\ estimates transition
+probabilities and emission probabilities.  If \opt{learnemit-bypair}
+is set then \fsa\ learns a separate emission distribution for each
+pair of sequences (default for nucleotide sequence);
+if \opt{learnemit-db} is set then \fsa\ learns a
+single emission distribution for all sequences (default for amino acid sequence).
+
+The \opt{nolearn} options disables all learning.  In this case \fsa\
+uses the default \probcons\ parameters.
+
+The Dirichlet transition and emission regularization scales
+can be adjusted with \opt{regularization-gapscale} and \opt{regularization-emitscale},
+and regularization can be turned off entirely with \opt{noregularize}.
+The emission regularization scales correspond precisely to the total number of
+pseudocount emissions because the seed distribution for pseudocount
+calculation (taken to be the seed emission parameters) is normalized to 1.
+The emission regularization scales are equal to the number of free parameters in a
+symmetric pair emission matrix, $4 \cdot (4 - 1) / 2 + 4 = 10$ for
+nucleotides and $20 \cdot (20 - 1) / 2 + 20 = 210$ for amino acids.
+We have observed that \fsa's learning is insensitive to the transition
+regularization scale (qualitatively because there are many
+transition counts for typical pairs of sequences, thereby dwarfing the
+effects of the weak regularizer), which is set to 3 by default.
+
+By default EM terminates when the log-likelihood increases by less than 10\% (\opt{mininc} 0.1)
+and a maximum of three rounds of EM are permitted (\opt{maxrounds} 3).
+
+The minimum amount of sequence data for learning transition and
+emission probabilities can be controlled with \opt{mingapdata} and \opt{minemitdata}.
+By default the minimum data for learning emission probabilities corresponds approximately to two
+DNA or RNA sequences of length 60 nucleotides (\opt{minemitdata} 60) or four
+protein sequences of length 266 amino acids (\opt{minemitdata} 1596),
+corresponding to observing each of the independent parameters of a
+substitution matrix four times.
+
+
+\paragraph{Multiple alignment options: sequence annealing.}
+The number of rounds of iterative refinement is controlled with
+\opt{refinement}.  \fsa\ can be run in maximum-sensitivity mode with \opt{maxsn}.
+For users wanting finer-grained control over the
+sensitivity/specificity trade-off, the gap factor can be specified
+with {-}gf or \opt{gapfactor}.
+The default is \opt{gapfactor} 1,
+which corresponds to the case where sequence annealing stops
+aligning characters when the probability that a character is aligned is equal to the 
+probability that it is unaligned (aligned to a gap).
+The maximum-sensitivity mode uses \opt{gapfactor} 0; values $> 1$ give higher specificity.
+
+\paragraph{Alignment speedup options: many sequences.}
+The user can control the fraction or total number of pairwise comparisons made when building a
+multiple alignment with the \opt{alignment-fraction} and \opt{alignment-number} options.
+The number of comparisons used when aligning $N$ sequences can lie between $(N - 1)$ and $N \cdot (N-1)
+/ 2$; as discussed in \secref{optionalcomponents}, we observe good
+performance even when only a subset of pairs are used.
+
+The number of pairwise comparisons used for parameter learning when
+\opt{learnemit-db} (the default for proteins)
+is enabled can be similarly controlled with \opt{learning-fraction} and \opt{learning-number}.
+Generally fewer pairwise comparisons are necessary for effective parameter learning than 
+for constructing a multiple alignment.
+
+The \opt{fast} option uses presets which are appropriate for
+aligning many sequences.  It sets \opt{alignment-fraction} to the
+Erd\"{o}s-R\'enyi threshold probability scaled by a factor of 5
+and sets \opt{learning-number} 100.  As suggested by
+\tabref{rna_benchmark}, the heuristics invoked by \opt{fast} are effective
+for difficult alignment problems.
+
+
+\paragraph{Alignment speedup options: long sequences.}
+Anchoring can be turned on with the \opt{anchored} option and
+similarly disabled with \opt{noanchored}.  By default, anchoring is
+turned on for nucleotide sequences longer than 200 nucleotides and disabled otherwise.
+Translated anchoring in protein space is invoked with \opt{translated}.
+The minimum length of anchors, controlled with \opt{minlen}, is
+10 for nucleotide sequence and 5 for amino acid sequence (for
+anchoring protein sequences or translated anchoring of nucleotide
+sequence).  Because \mummer\ reports only exact matches, by default \fsa\
+concatenates adjacent parallel anchors which are separated by at most
+2 mismatches; this can be controlled with \opt{maxjoinlen}.
+
+\fsa's maximum memory consumption during inference can be controlled
+with \opt{maxram}.  If the total RAM available can be read from
+system information (which \fsa\ can do for BSD/Darwin and Linux
+systems) then \opt{maxram} is set by default to 85\% of the total
+RAM.  If an inference step requires more than the maximum memory
+allowed, then \fsa\ leaves those sequences (or parts of sequences)
+unaligned.
+
+The speed and memory consumption of each pairwise comparison can be reduced by ``banding'' 
+the dynamic programming (DP) matrix with \opt{bandwidth}, 
+thereby constraining the algorithm to only consider aligning characters $x_i$ and $y_j$
+if $|i-j| <$ the bandwidth.
+Banding can be very effective but should be used with caution.
+
+\section{Utility programs} \seclabel{utility}
+
+\fsa\ is distributed with utility programs for viewing log files, manipulating and
+comparing alignments, estimating the accuracies of alignments under its
+statistical model and viewing the inferred alignment posterior probabilities.
+
+\paragraph{Viewing log files.}
+\fsa\ uses code from Ian Holmes's \dart\ library \cite{Holmes98b} for
+logging.  The script {\tt dartlog.pl} can be used to color and follow
+log files as they are written by \fsa.
+
+\paragraph{Working with alignments.}
+
+\begin{itemize}
+\item {\tt cmpalign.pl}: Compare two alignments and compute the corresponding
+  accuracy, sensitivity and positive predictive value.
+\item {\tt accuracy.pl}: Computes the expected accuracy, sensitivity,
+  positive predictive value, certainty and consistency for an
+  alignment under \fsa's statistical model.
+\item {\tt prettify.pl}: Makes an alignment human-readable.
+\end{itemize}
+All alignment scripts can parse Stockholm, multi-FASTA, ClustalW or
+MSF formats.
+
+The general-purpose packages {\tt Stockholm} and {\tt Stockholm::Database} for
+parsing alignments are derived from the packages of the same names in
+the \dart\ library \cite{Holmes98b}.  They have been modified
+to parse more alignment formats.
+
+\paragraph{Using \fsa's statistical model.}
+
+\begin{itemize}
+  \item {\tt accuracy.pl}: Estimate the accuracy of alignments under
+    \fsa's statistical model.  Use in conjunction with the \opt{gui}
+    option for \fsa.
+  \item {\tt seqdotplot.pl}: Create colored dotplots of the pairwise
+    alignment posterior probabilities. Use in conjunction with the
+      \opt{write-params} option for \fsa.
+\end{itemize}
+
+{\tt seqdotplot.pl} is from the \dart\ library.
+
+% to do: write me!  consistency & gap cleaning
+\newpage
+\section{The mathematics of distance-based alignment} \applabel{theorems}
+
+
+\subsection{The objective function}
+
+Sequence annealing attempts to find the alignment with the minumum expected distance to the
+truth, computed as
+\begin{align*}
+  \mathcal{A}_{optimal} &= \mathrm{argmin}_{\mathcal{A}^*} \, \mathbb{E}\left[ d\left(\mathcal{A}^*, \mathcal{A}\right) \right]_{\mathbb{P}\left(\mathcal{A} | \mathrm{data}\right)} \, ,
+\end{align*}
+where the distance $d\left(\mathcal{A}^*, \mathcal{A}\right)$ 
+between two alignments is defined as the number of
+characters for which they make different homology statements
+(taking into account both matches and gaps).
+This distance is a true metric on alignments \cite{SchwartzPachter2007}.
+For two sequences $X$ and $Y$ of lengths $L_X$ and $L_Y$, the distance between two alignments is just
+$d\left(\mathcal{A}^*, \mathcal{A}\right) = L_X + L_Y - Sim\left(\mathcal{A}^*, \mathcal{A}\right)$,
+where the similarity measure $Sim\left(\mathcal{A}^*, \mathcal{A}\right)$ is the number of characters
+for which $\mathcal{A}^*$ and $\mathcal{A}$ make identical homology statements.
+The alignment with the minimum expected distance to the truth is therefore
+\begin{align*}
+  \mathcal{A}_{optimal} &= \mathrm{argmin}_{\mathcal{A}^*} \, \mathbb{E}\left[ d\left(\mathcal{A}^*, \mathcal{A}\right) \right]_{\mathbb{P}\left(\mathcal{A} | X,Y\right)} \\
+  &= \mathrm{argmin}_{\mathcal{A}^*} \, \mathbb{E}\left[ L_X + L_Y - Sim\left(\mathcal{A}^*,\mathcal{A}\right) \right]_{\mathbb{P}\left(\mathcal{A} | X,Y\right)} \\
+  &= \mathrm{argmax}_{\mathcal{A}^*} \, \mathbb{E}\left[ Sim\left(\mathcal{A}^*,\mathcal{A}\right) \right]_{\mathbb{P}\left(\mathcal{A} | X,Y\right)} \, .
+\end{align*}
+The alignment with the minimum expected distance to the truth
+is therefore equivalent to the alignment with the maximum expected
+similarity to the truth.  This gives a natural measure
+of alignment accuracy, where we define alignment accuracy as the
+similarity to the truth,
+$Acc\left(\mathcal{A}^*\right) = Sim\left(\mathcal{A}^*,\mathrm{truth}\right) / (L_X + L_Y)$,
+and the expected alignment accuracy as the expected similarity to the truth,
+$\mathbb{E}\left[ Acc\left(\mathcal{A}^*\right) \right]_{\mathbb{P}\left(\mathcal{A} | X,Y\right)} = \mathbb{E}\left[ Sim\left(\mathcal{A}^*,\mathcal{A}\right) \right]_{\mathbb{P}\left(\mathcal{A} | X,Y\right)}  / (L_X + L_Y)$.
+We divide by $(L_X + L_Y)$ to normalize the accuracy to the interval $[0, 1]$.
+We will speak equivalently of finding the alignment with the 
+highest expected similarity to the truth and the highest expected accuracy.
+
+The posterior probabilities over alignments $\mathbb{P}\left(\mathcal{A} | X,Y\right)$
+used in the optimization are given by \fsa's statistical model (a Pair HMM).
+Recalling that $Sim\left(\mathcal{A}^*, \mathcal{A}\right)$ 
+is the number of characters for which $\mathcal{A}^*$ and $\mathcal{A}$ make identical homology statements,
+we can express the optimal alignment using the posterior probabilities that characters are aligned or gapped
+(these are computed with the Forward-Backward algorithm):
+\begin{align*}
+  \mathcal{A}_{optimal} &= \mathrm{argmax}_{\mathcal{A}^*} \, \mathbb{E}\left[ Sim\left(\mathcal{A}^*,\mathcal{A}\right) \right]_{\mathbb{P}\left(\mathcal{A} | X,Y\right)} \\
+  &= \mathrm{argmax}_{\mathcal{A}^*} \, \sum_{\mathcal{A}} \left[ \mathbb{P}\left(\mathcal{A} | X,Y\right) Sim\left(\mathcal{A}^*, \mathcal{A}\right) \right] \\
+  &= \mathrm{argmax}_{\mathcal{A}^*} \, \left[ 2 \cdot \sum_{i,j : x_i \sim y_j \in \mathcal{A}^*} \mathbb{P}(x_i \sim y_j | X,Y) \right. \\
+  &\qquad \left. + \sum_{i : x_i \sim - \in \mathcal{A}^*}  \mathbb{P}(x_i \sim - | X,Y) + \sum_{j : y_j \sim - \in \mathcal{A}^*} \mathbb{P}(y_j \sim - |X,Y) \right] \, ,
+\end{align*}
+\fsa\ extends this definition of an optimal pairwise alignment to
+an optimal multiple alignment by taking sum-of-pairs over all
+sequences.  If the phylogeny is known then the sum can be re-weighted
+appropriately (ongoing work).
+
+Using this expected similarity to the truth (equivalently, expected accuracy)
+as an objective function for a greedy maximization,
+sequence annealing begins with the null alignment (all sequences unaligned) 
+and merges single columns (aligns characters)
+according to the corrresponding expected increase in
+$\mathbb{E}\left[ Sim\left(\mathcal{A}^*,\mathcal{A}\right) \right]_{\mathbb{P}\left(\mathcal{A} | X,Y\right)}$,
+the similarity to the truth under \fsa's statistical model.
+Whereas progressive alignment methods take the largest-possible steps in alignment space
+by aligning entire sequences at each step, the distance-based approach takes the smallest-possible steps
+of aligning single characters.
+
+As a greedy algorithm, sequence annealing first aligns the columns 
+which will give the largest (incremental) increase in the expected accuracy
+of the alignment.  
+\fsa\ therefore internally creates a series of alignments with increasing expected sensitivity
+and decreasing expected specificity\footnote{We use the term specificity because it is familiar; more precisely, we mean positive predictive value or precision.}.
+The final alignment, which has the highest expected accuracy,
+is the one most relevant in the majority of applications, but the user can view
+all intermediate alignments produced by the sequence annealing process with the GUI (see \secref{optionalcomponents}).
+
+% Unlike most existing alignment programs, \fsa\ outputs many multiple alignments.
+% These correspond to the intermediate alignments produced during the sequence annealing.
+% The first such alignment is the one where all sequences are unaligned.
+% At this step, the modeler score is very poor, as not a single homologous pair of characters has been aligned, 
+% but the developer is very high as no mistakes have been made. 
+% Unlike existing alignment methods which align a single pair of ``rows'' at every step, \fsa\ aligns a single pair of ``columns.''
+% In the beginning, these consists of individual pairs of characters; 
+% in later steps these may consists of groups of homologous characters. 
+% At each step, a pair of columns are selected in order to maximize the expected accuracy criterion (for more on this see \cite{SchwartzPachter2007}). 
+% 
+% An example of three steps of \fsa\ is shown in Figure ??? The first alignment is the initial one, 
+
+\fsa\ allows the user to control the sensitivity/specificity trade-off of the sequence annealing algorithm by
+introducing a gap factor $\mathrm{gf}$ into the objective function being optimized,
+\begin{align*}
+  \mathcal{A}_{optimal} &= \mathrm{argmax}_{\mathcal{A}^*} \, \left[ 2 \cdot \sum_{i,j : x_i \sim y_j \in \mathcal{A}^*} \mathbb{P}(x_i \sim y_j | X,Y) \right. \\
+  &\qquad \left. + \mathrm{gf} \cdot \left( \sum_{i : x_i \sim - \in \mathcal{A}^*}  \mathbb{P}(x_i \sim - | X,Y) + \sum_{j : y_j \sim - \in \mathcal{A}^*} \mathbb{P}(y_j \sim - |X,Y) \right) \right] \, ,
+\end{align*}
+A gap factor $\mathrm{gf} = 1$ corresponds to optimizing the expected accuracy, in which case we stop 
+aligning characters when the probability that a character is aligned is equal to the 
+probability that it is unaligned (aligned to a gap);
+a lower gap factor emphasizes sensitivity and a higher gap factor specificity.
+By default \fsa\ uses $\mathrm{gf} = 1$.
+
+In the current implementation in \fsa, sequence annealing is a
+steepest-ascent hill-climbing algorithm for maximizing the expected
+accuracy criterion (\appref{theorems}).
+We have experimented with simulated annealing strategies instead of greedy construction of the alignment,
+but have found minimal performance increases. 
+Instead, sequence annealing (the greedy algorithm) followed by
+iterative refinement appears to be the best strategy to use (see
+\secref{optionalcomponents}).
+
+\fsa\ defines an alignment to be a set of homology statements
+between characters, from which definition of the distance $d\left(\mathcal{A}^*, \mathcal{A}\right)$
+between alignments as the number of characters for which they make
+different homology statements follows naturally.
+This definition of an alignment is expressed mathematically as
+a partially ordered set (POSET)
+\cite{MorgensternEtAl1999}, which is equivalent to viewing an alignment as a Directed Acyclic
+Graph (DAG) as introduced in \cite{LeeGrassoSharlow2002} and implemented in the
+\poa\ alignment program.  In \fsa's view of an alignment as a POSET
+(DAG), aligning single columns during sequence annealing is equivalent
+to adding relations (adding edges), maintaining alignment consistency
+is equivalent to ensuring the partial order is valid (ensuring that
+the graph is acyclic) and producing a ``global'' alignment is
+equivalent to choosing a linear extension (choosing a topogical order).
+
+We note that the distance $d\left(\mathcal{A}^*, \mathcal{A}\right)$
+between alignments emerges naturally from the POSET view of alignments.
+The distance is just the size of a symmetric difference of sets,
+$\mu\left(\mathcal{A}^*\,\Delta\,\mathcal{A}\right)$, where the size
+$\mu$ of the symmetric difference is the cardinality of the
+resulting set.
+
+Treating a multiple alignment as a DAG,
+sequence annealing relies on the Pearce-Kelly algorithm
+\cite{PearceKelly2007} for online topological ordering of directed graphs
+when constructing multiple alignments.
+The average running time of the Pearce-Kelly
+algorithm on a complete random graph with $n$ nodes is
+$O\left(n^2 \log^2n\right)$ \cite{AjwaniFriedrich2008}.
+If we perform distance-based alignment of $N$ sequences of length $L$,
+then this gives a runtime of
+$O\left(N^2 \cdot L^2 \log^2(N \cdot L)\right)$,
+so in the ``worst average case'' for sequence annealing in which we
+have a near-complete graph
+(sequence graphs are generically sparse),
+sequence annealing costs only logarithmically more than inference.
+\fsa's alignment speedup techniques can reduce this dramatically (\secref{optionalcomponents}).
+
+
+% also weighting:
+ \cite{SchwartzPachter2007}.
+
+% to do: refer to theorem in appendix (cite amap paper for theorem)
+% that the weighting functions give a "maximally-greedy" algorithm
+
+
+
+\end{document}
