@@ -1,0 +1,4 @@
+software/fsa-1.05/** -text -whitespace linguist-vendored
+software/fsa-1.15.9/** -text -whitespace linguist-vendored
+*.csv -text
+*.sto -text

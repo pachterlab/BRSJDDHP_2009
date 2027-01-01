@@ -1,6 +1,8 @@
 """Score archived alignment masks. Check the publication separately."""
 import csv,itertools,subprocess,sys
 from pathlib import Path
+if not __debug__:
+    raise SystemExit('Run without -O so all assertions are checked.')
 R=Path(__file__).resolve().parent
 D=R.parent/'data'
 def read(n):
@@ -36,7 +38,7 @@ for block,m,*ref in read('cmpalign'):
     scores=[(2*h+g)/n,h/p,h/q]
     assert max(abs(u-float(v)) for u,v in zip(scores,ref))<1e-6
     if '--binary' in sys.argv:
-        exe=R.parent/'build/fsa-1.05/src/seq/cmpalign'
+        exe=R.parent/'build/legacy/cmpalign'
         out=subprocess.check_output([exe,'-s',*paths],text=True)
         assert [float(u) for u in out.split()]==list(map(float,ref))
     rows.append([block,m,*[round(u,8) for u in scores]])

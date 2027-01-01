@@ -1,25 +1,46 @@
-# FSA
+# FSA · Fast Statistical Alignment
 
-Robert K. Bradley, Adam Roberts, Michael Smoot, Sudeep Juvekar, Jaeyoung Do, Colin Dewey, Ian Holmes and Lior Pachter, [**Fast Statistical Alignment**](https://doi.org/10.1371/journal.pcbi.1000392), *PLOS Computational Biology 5, e1000392 (2009)*.
+Robert K. Bradley, Adam Roberts, Michael Smoot, Sudeep Juvekar, Jaeyoung Do, Colin Dewey, Ian Holmes and Lior Pachter, [**Fast Statistical Alignment**](https://doi.org/10.1371/journal.pcbi.1000392), *PLOS Computational Biology* **5**(5), e1000392 (2009).
 
-[Journal PDF](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1000392&type=printable) · [PLOS supporting text](https://doi.org/10.1371/journal.pcbi.1000392.s001) · [Manuscript](manuscript/) · [Data](data/) · [Software](software/) · [Provenance](provenance/)
+[**Software**](software/) · [**Reproducing the results**](reproduction/) · [**Corrections**](correction/) · [Journal PDF](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1000392&type=printable) · [Text S1](https://doi.org/10.1371/journal.pcbi.1000392.s001)
 
-FSA uses pairwise probabilities to decide which positions to align and which to leave unaligned. The paper evaluates both sensitivity and the fraction of aligned residue pairs that agree with the reference.
+FSA aligns DNA, RNA and protein sequences. It estimates the probabilities of pairwise matches and gaps, then combines the pairwise estimates into a multiple sequence alignment.
 
-[Proposed corrections](correction/README.md) · [Full review](review/README.md) · [Illustrated PDF](review/FSA.pdf)
+## Build and run FSA
 
-## What the archive shows
+The default build produces the **FSA 1.15.9** command-line aligner. From the root of this repository, with GNU Make and a C++11 compiler, run
 
-The 2008 scoring program and an independent calculation agree on all 18 scores from two archived examples. Table 3 overstates one competing method’s sensitivity. The paper also gives two sets of scores for an apparently identical mammalian benchmark.
+```sh
+make -j2
+./build/fsa reproduction/toy.fa > alignment.fa
+```
 
-[![Accuracy on archived examples and reported running times on the cluster.](reproduction/comparison.png)](reproduction/comparison.pdf)
+The input is a FASTA file. The alignment is written to standard output. Use `./build/fsa --help` for options and `make check` for three small tests. [Installation, optional anchoring and version history](software/)
 
-[All 13 tables](data/journal.csv) · [Two examples](reproduction/scores.csv) · [Runtimes](reproduction/speed.csv) · [Draft comparison](reproduction/versions.csv)
+## What we reproduced
 
-## Reproduce the checks
+**FSA 1.05 regenerated all three example alignments distributed with the software.** We started with the unaligned sequences and compared every aligned row with the archived output. The same example files accompanied version 1.15.9.
 
-Run `python3 reproduction/check.py` from a clean checkout. This uses Python 3.9 or later and the standard library. To redraw the figure, use `python3 reproduction/plot.py` with Matplotlib 3.9 or later. See the [reproduction notes](reproduction/) and [tested output](reproduction/results.txt).
+| Example | Sequences | FSA 1.05 | FSA 1.15.9 |
+|---|---:|---:|---:|
+| BAliBASE BBS12030, the family in Figure 5 | 6 | Exact | Exact |
+| BRaliBase tRNA | 5 | Exact | Exact |
+| BRaliBase U5 | 5 | Exact | 8 of 2,344 decisions differ |
 
-No complete set of the original benchmark inputs, parameter files, random draws, run logs or hardware is established here. The 2008 version predates the article. No full rerun of Tables 1–13 or reproduction of the original cluster timings is claimed.
+Each residue is either aligned to a residue or to a gap in each of the other sequences. These are the decisions counted in the table. For U5 the difference changes alignment metric accuracy from 0.8221 to 0.8230. [Commands and results](reproduction/#rerun-the-three-distributed-examples)
 
-This private reconstruction was assembled in December 2026. Publication dates, recovered source versions and the dates of the new analyses refer to different events.
+On two other archived examples, **1gdoA and gal4**, the original scorer and an independent calculation agree on all 18 scores. We also recovered three of the four archived FSA alignments from ungapped inputs, including both refined alignments. [Details](reproduction/#two-additional-archived-examples)
+
+[![Accuracy of two example alignments and reported running times on the cluster.](reproduction/comparison.png)](reproduction/comparison.pdf)
+
+### Run the checks
+
+```sh
+make reproduce
+```
+
+This builds the historical aligner and scorer, checks the saved scores and published comparisons, and runs the [gap-ordering example](reproduction/notes.md#gap-openings). It requires Python 3.9 or later and standard Unix build tools. The [three distributed examples](reproduction/#rerun-the-three-distributed-examples) require a separate download.
+
+The [13 tables](data/journal.csv) are transcribed from the journal. The full benchmark inputs, run settings and cluster logs were unavailable. The example reruns cover a small part of the work in the paper.
+
+[2008 manuscript](manuscript/) · [Review of the archived materials](review/) · [Illustrated report](review/FSA.pdf) · [Source records](provenance/) · [Software licenses](software/#licenses)

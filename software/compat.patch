@@ -27,3 +27,9 @@
  // biosequence code using STL
  // ihh@lanl.gov, 1999/04/28
  
+--- a/src/fsa/algebras.h
++++ b/src/fsa/algebras.h
+@@ -28,2 +28,3 @@
+ #include <math.h>
++#include <limits>
+ #include <iostream>

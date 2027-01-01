@@ -1,0 +1,10 @@
+Table 3 sensitivity leaders: Pecan, DIALIGN-TX, Pecan.
+Learning on minus off in percentage points (accuracy, sensitivity, precision)
+BAliBASE 3            -1  -3  +4
+BAliBASE 3+fp         +0  -3  +5
+SABmark 1.65          +3  -6  +8
+BRAliBase 2.1         -1  -1  +1
+Consan mix80          +0  +0  -1
+FSA sensitivity in Tables 3 and 9, with TBA for comparison: 0.82 0.77 0.81
+Gap openings over all legal orders: LABCDR = 6, LABDCR = 5, LBACDR = 5, LBADCR = 5, LBDACR = 3
+Edge weights AC and BC: 3/2, 3. After merging A and B: 27/13.

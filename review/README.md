@@ -1,6 +1,8 @@
 # FSA · post-publication review
 
-[Published article](https://doi.org/10.1371/journal.pcbi.1000392) · [PDF report](FSA.pdf) · [Proposed corrections](../correction/README.md) · [Calculations](../reproduction/README.md)
+[Published article](https://doi.org/10.1371/journal.pcbi.1000392) · [PDF report](FSA.pdf) · [Corrections](../correction/README.md) · [Calculations](../reproduction/README.md)
+
+This review covers the December 2026 reconstruction. The [additional tests](../reproduction/) and [mathematical examples](../reproduction/notes.md) were added in January 2027.
 
 The 2008 scoring program and an independent calculation agree on all 18 scores from two archived examples. Table 3 overstates one competing method’s sensitivity. The paper also gives two sets of scores for an apparently identical mammalian benchmark.
 
@@ -28,7 +30,7 @@ We matched identifiers case-insensitively and checked every ungapped sequence be
 
 ### Code and numerical checks
 
-Version 1.05 compiled after a pointer access, a stream flag type and an assert header were updated in a separate patch. The synthetic alignment agrees with the saved output. The independent calculations agree with cmpalign.cc lines 45–70 within one part in a million. The score code requires Stockholm input. Nonempty denominators are needed for ordinary ratios.
+The 1.05 build patch fixes a pointer access and a stream flag type and supplies the missing headers for assertions and numeric limits. The synthetic alignment agrees with the saved output. The independent calculations agree with cmpalign.cc lines 45–70 within one part in a million. The score code requires Stockholm input. Nonempty denominators are needed for ordinary ratios.
 
 ### Benchmarks and manuscript
 
@@ -50,4 +52,13 @@ No complete set of the original benchmark inputs, parameter files, random draws,
 
 The authors declared no competing interests and disclosed funding. They describe overlap between the FSA and simgenome authors and the chronology of the simulator. This matters to the independence of benchmarking. It does not establish an undisclosed financial relationship.
 
-The review was prepared with Codex for an author of the paper. The authors’ archived materials and the journal can share a common source. Agreement between those files establishes consistency, not external replication. The disclosure check was limited to the article, acknowledgments and associated materials. The [record and coverage notes](../provenance/README.md) identify the boundaries of the review.
+The reconstruction was prepared with assistance from Codex. The authors’ archived materials and the journal can share a common source. Agreement between those files establishes consistency, not external replication. The disclosure check was limited to the article, acknowledgments and associated materials. The [record and coverage notes](../provenance/README.md) identify the boundaries of the review.
+
+## Rebuild the illustrated report
+
+From the repository root, run
+
+```sh
+mkdir -p build/report
+pdflatex -no-shell-escape -halt-on-error -output-directory=build/report review/FSA.tex
+```

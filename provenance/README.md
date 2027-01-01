@@ -2,7 +2,17 @@
 
 [Article](https://doi.org/10.1371/journal.pcbi.1000392) · [PubMed 19478997](https://pubmed.ncbi.nlm.nih.gov/19478997/) · [Source hashes](sources.csv) · [Repository file hashes](manifest.csv)
 
-Records accessed on 26 December 2026. No linked correction changing the audited items was found in the bibliographic records and targeted title searches checked. This was a bounded search. The correction directory contains a private draft.
+Records accessed on 26 December 2026. No linked correction changing the audited items was found in the bibliographic records and targeted title searches checked. This was a bounded search. The [correction note](../correction/) records the changes and one open comparison.
+
+## Software sources
+
+The two trees contain the command-line sources used here. The upstream files included in each were compared byte for byte with the archives listed in [sources.csv](sources.csv). The version directories preserve their own notices. The new build files and tests sit outside those directories.
+
+- **1.05** comes from the August 2008 author archive. The [patch](../software/compat.patch) is applied only to a build copy.
+- **1.15.9** comes from [Debian’s repackaged upstream archive](https://deb.debian.org/debian/pool/main/f/fsa/fsa_1.15.9+dfsg.orig.tar.xz), checked against the [source package checksum](https://deb.debian.org/debian/pool/main/f/fsa/fsa_1.15.9+dfsg-6.dsc). The selected C++ files, version record and license documents were copied before applying any Debian patches. See the [upstream release history](https://sourceforge.net/projects/fsa/files/) for changes after version 1.05.
+- The three example inputs, their reference alignments and the archived FSA alignments were byte-identical in the two distributions. The [replay](../reproduction/examples.py) reads the nine files directly from the checksum-verified public archive. No external programs are downloaded or run from it.
+
+The 1 January 2027 update adds the build for 1.15.9, example reruns, and [checks of the corrections](../reproduction/corrections.py). The [PDF](../review/FSA.pdf) summarizes the December and January checks. Run `python3 provenance/verify.py` to verify the files against the manifest, which excludes itself and generated build products.
 
 ## Original materials
 

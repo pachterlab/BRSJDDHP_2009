@@ -1,0 +1,7 @@
+version,example,rows,identical_alignment,changed_decisions,total_decisions,archived_accuracy,rerun_accuracy
+1.05,RV12.BBS12030,6,True,0,7085,0.93973183,0.93973183
+1.15.9,RV12.BBS12030,6,True,0,7085,0.93973183,0.93973183
+1.05,tRNA.aln1,5,True,0,1396,0.86389685,0.86389685
+1.15.9,tRNA.aln1,5,True,0,1396,0.86389685,0.86389685
+1.05,U5.aln1,5,True,0,2344,0.82209898,0.82209898
+1.15.9,U5.aln1,5,False,8,2344,0.82209898,0.82295222

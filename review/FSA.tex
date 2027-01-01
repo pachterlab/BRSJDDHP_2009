@@ -1,0 +1,95 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.87in,top=.86in,bottom=.84in,footskip=25pt,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{tgpagella,tgheros,graphicx,xcolor,fancyhdr,booktabs,hyperref}
+\definecolor{ink}{HTML}{182F44}
+\definecolor{green}{HTML}{00796E}
+\hypersetup{colorlinks=true,urlcolor=green,pdftitle={Fast Statistical Alignment | Reproduction notes}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{.3pt}
+\fancyhead[L]{\small\sffamily\color{green}\bfseries FSA \quad / \quad REPRODUCTION NOTES}
+\fancyhead[R]{\small\sffamily\color{ink}1 January 2027}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Bradley et al. \quad / \quad PLOS Computational Biology \quad / \quad 2009}
+\fancyfoot[R]{\small\sffamily\thepage}
+\newcommand{\subhead}[1]{\par\medskip{\sffamily\bfseries\color{green}\fontsize{12}{14}\selectfont #1}\par\nobreak}
+\newcommand{\main}[1]{{\sffamily\bfseries\color{ink}\fontsize{23}{26}\selectfont #1\par}}
+\newcommand{\repo}[2]{\href{https://github.com/pachterlab/BRSJDDHP_2009/#1}{#2}}
+\begin{document}\color{ink}\raggedright
+\renewcommand{\arraystretch}{1.12}
+\main{Fast Statistical Alignment}
+Robert K. Bradley, Adam Roberts, Michael Smoot, Sudeep Juvekar, Jaeyoung Do, Colin Dewey, Ian Holmes and Lior Pachter. \textit{PLOS Computational Biology} \textbf{5}(5), e1000392 (2009).
+\href{https://doi.org/10.1371/journal.pcbi.1000392}{doi.org/10.1371/journal.pcbi.1000392}
+
+\subhead{Running FSA on the distributed examples}
+We built FSA 1.05 (August 2008) and 1.15.9 (May 2014) and ran each on the three unaligned examples supplied with both releases. Version 1.05 regenerated every row of all three archived alignments. Version 1.15.9 placed one nucleotide differently in U5. The input, reference and saved output files for these examples are identical in the two releases.
+
+\medskip
+\centerline{\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{Alignment metric accuracy}\\
+\cmidrule(l){3-5}
+Example & Sequences & Archived & FSA 1.05 & FSA 1.15.9\\
+\midrule
+BBS12030 (Fig.~5 family) & 6 & 0.9397 & 0.9397 & 0.9397\\
+tRNA & 5 & 0.8639 & 0.8639 & 0.8639\\
+U5 & 5 & 0.8221 & 0.8221 & 0.8230\\
+\bottomrule
+\end{tabular*}}
+\smallskip
+
+For each residue, the alignment specifies a partner or a gap in each other sequence. The score is the fraction of these decisions that agree with the reference. The two U5 outputs differ in 8 of 2,344 decisions.
+
+\subhead{Two more examples from the author archive}
+The original scorer and an independent calculation agreed on all 18 scores for six saved alignments of 1gdoA and gal4. Starting from ungapped sequences, FSA 1.05 reproduced both refined alignments and the unrefined 1gdoA alignment. The unrefined gal4 rerun differed in 241 of 7,232 decisions.
+
+\smallskip
+\centerline{\includegraphics[width=.97\linewidth]{reproduction/comparison.pdf}}
+{\small Refinement increases accuracy on both examples. The ranking of FSA and MUSCLE depends on the example. The timing panel shows the published measurements from Table 12. We did not rerun the cluster experiments.}
+
+\newpage
+\main{Corrections and scope}
+\subhead{Learning and accuracy}
+Tables 7 and 8 compare the same method with learning enabled and disabled. At the usual gap weight, learning increased precision on four of five benchmarks and accuracy on one. For mix80, the comparison keeps fast mode enabled in both runs. The values below are differences in percentage points calculated from the published tables.
+
+\medskip
+\centerline{\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Benchmark & Accuracy & Sensitivity & Precision\\
+\midrule
+BAliBASE 3 & $-1$ & $-3$ & $+4$\\
+BAliBASE 3 with an unrelated sequence & $0$ & $-3$ & $+5$\\
+SABmark 1.65 & $+3$ & $-6$ & $+8$\\
+BRAliBase 2.1 & $-1$ & $-1$ & $+1$\\
+Consan mix80 & $0$ & $0$ & $-1$\\
+\bottomrule
+\end{tabular*}}
+\smallskip
+
+\subhead{Tables 3 and 9}
+Pecan led two of the three genomic benchmarks in sensitivity. On DAWG, DIALIGN-TX scored 0.51 and Pecan 0.48. FSA with exonerate had the highest accuracy on both simulated fly datasets.
+
+The mammalian rows labeled \texttt{--exonerate} give accuracy, sensitivity and precision of 0.86/0.82/0.93 in Table 3 and 0.83/0.77/0.94 in Table 9. The latter would tie TBA on accuracy and place FSA below TBA on sensitivity. Pecan leads in accuracy either way. The original run records would be needed to settle the discrepancy.
+
+\subhead{Ordering the columns in Figure 3 and Text S1}
+The depth-first traversal in Theorem 7.1 can leave more gap openings than necessary. Each letter below identifies one column. The 1.15.9 \texttt{gapcleaner} program retains the order on the left. The order on the right preserves all matches and has only one gap run per row.
+
+\medskip
+\centerline{\begin{tabular}{l@{\hspace{34pt}}c@{\hspace{34pt}}c}
+& Six openings & Three openings\\
+Order & \texttt{LABCDR} & \texttt{LBDACR}\\
+\midrule
+Row 1 & \texttt{LA-C-R} & \texttt{L--ACR}\\
+Row 2 & \texttt{L-BC-R} & \texttt{LB--CR}\\
+Row 3 & \texttt{L-B-DR} & \texttt{LBD--R}\\
+\end{tabular}}
+\medskip
+
+In Theorem 7.2, the ratio for a merged edge is a weighted average of the precursor ratios when their denominators are positive. It can exceed the smaller ratio. The larger ratio is an upper bound.
+
+\subhead{Limits of the reconstruction}
+The archived software versions bracket the paper's publication date. The complete benchmark inputs, program versions for each run, and cluster logs were unavailable. The repository includes all 13 journal tables and checks of the reported comparisons.
+
+\repo{}{Repository} \quad \repo{tree/main/reproduction}{Calculations} \quad \repo{tree/main/correction}{Corrections} \quad \repo{tree/main/provenance}{File inventory} \quad \href{https://doi.org/10.1371/journal.pcbi.1000392.s001}{Text S1}
+
+{\small\sffamily The reconstruction and checks were prepared with assistance from Codex.}
+\end{document}
